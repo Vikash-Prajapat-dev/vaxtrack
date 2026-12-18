@@ -80,6 +80,7 @@ dash means none is set.
 | Language | Stored in a cookie, no `/hi` URLs | Keeps `/` free for the landing page |
 | Fonts | Inter or Noto Sans Devanagari if installed, else system font | No internet needed. Bundling the fonts can come in Phase 6 |
 | Spec file name | The file is `Spec.md` | Refers to the same document the prompt calls SPEC.md |
+| Database port | 5470 on this computer (`DB_PORT`), reachable from this computer only | 5432 is often taken by another PostgreSQL |
 
 ## To settle in Phase 3
 
