@@ -1,0 +1,13 @@
+{
+  "app": {
+    "name": "VaxTrack",
+    "tagline": "Child immunisation register and due list"
+  },
+  "setup": {
+    "database": "Database",
+    "connected": "Connected",
+    "unreachable": "Not reachable",
+    "scheduleRows": "Active schedule rows",
+    "scheduleWarning": "Verify the vaccine schedule against the current official one before clinical use."
+  }
+}

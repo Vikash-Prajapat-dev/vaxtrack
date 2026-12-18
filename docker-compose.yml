@@ -1,0 +1,45 @@
+# The nightly backup service is added in Phase 5.
+name: vaxtrack
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vaxtrack
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: vaxtrack
+    ports:
+      # This computer only, never the clinic network.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vaxtrack -d vaxtrack"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://vaxtrack:${POSTGRES_PASSWORD}@db:5432/vaxtrack
+      APP_URL: ${APP_URL:-http://localhost:3011}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+      RETENTION_YEARS: ${RETENTION_YEARS:-10}
+    ports:
+      - "3011:3011"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3011/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  db-data:

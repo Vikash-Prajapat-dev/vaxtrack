@@ -1,0 +1,88 @@
+# Decisions and open questions
+
+## Please confirm: the vaccine schedule
+
+`prisma/seed/schedule.json` is a **draft**. Do not use it clinically until a
+doctor has checked every row against the current Ministry of Health and Family
+Welfare Universal Immunisation Programme schedule.
+
+Source used: the National Immunization Schedule PDF on nhm.gov.in (file
+metadata dated 2020), retrieved 2026-12-18. mohfw.gov.in refused access.
+
+Ages are in days. "Latest" is the last age at which the dose may be given; a
+dash means none is set.
+
+| Dose | Earliest | Recommended | Latest | Min gap | After |
+| --- | --- | --- | --- | --- | --- |
+| BCG | 0 | 0 | 365 | - | - |
+| Hep B birth | 0 | 0 | 1 | - | - |
+| OPV 0 | 0 | 0 | 15 | - | - |
+| OPV 1 | 42 | 42 | 1825 | - | - |
+| OPV 2 | 70 | 70 | 1825 | 28 | OPV 1 |
+| OPV 3 | 98 | 98 | 1825 | 28 | OPV 2 |
+| OPV booster (dose 4) | 486 | 486 | 1825 | 180 | OPV 3 |
+| Penta 1 | 42 | 42 | 365 | - | - |
+| Penta 2 | 70 | 70 | 365 | 28 | Penta 1 |
+| Penta 3 | 98 | 98 | 365 | 28 | Penta 2 |
+| Rota 1 | 42 | 42 | 365 | - | - |
+| Rota 2 | 70 | 70 | 365 | 28 | Rota 1 |
+| Rota 3 | 98 | 98 | 365 | 28 | Rota 2 |
+| fIPV 1 | 42 | 42 | - | - | - |
+| fIPV 2 | 98 | 98 | - | 56 | fIPV 1 |
+| fIPV 3 | 270 | 270 | - | 56 | fIPV 2 |
+| PCV 1 | 42 | 42 | - | - | - |
+| PCV 2 | 98 | 98 | - | 56 | PCV 1 |
+| PCV booster (dose 3) | 270 | 270 | - | 56 | PCV 2 |
+| MR 1 | 270 | 270 | 1825 | - | - |
+| MR 2 | 486 | 486 | 1825 | 28 | MR 1 |
+| JE 1 (off) | 270 | 270 | - | - | - |
+| JE 2 (off) | 486 | 486 | - | 28 | JE 1 |
+| DPT booster 1 | 486 | 486 | - | 180 | Penta 3 |
+| DPT booster 2 | 1825 | 1825 | - | 180 | DPT booster 1 |
+| Td 10 years | 3650 | 3650 | - | - | - |
+| Td 16 years | 5840 | 5840 | - | - | - |
+
+### What did not come from the source file
+
+- [ ] **Every minimum gap.** The file gives due ages only.
+- [ ] **fIPV 3** at 9 months. Seen only on third-party sites.
+- [ ] **PCV for every state.** The 2020 file limits it to selected states.
+- [ ] **Earliest age** is taken to be the due age for every row.
+- [ ] **Month and year ages** as fixed days (9 months = 270, 16 months = 486,
+      year = 365), so they drift a few days from calendar birthdays.
+- [ ] **Missing maximum ages** (fIPV, PCV, JE, DPT, Td). Add any your
+      programme applies, otherwise a late child stays overdue for good.
+
+### Questions for the clinic
+
+1. **Windows such as "9-12 months" or "16-24 months":** the draft treats the
+   start of the window as the recommended age, so a child is overdue 7 days
+   (the grace period) after it opens. The alternative is overdue only after the
+   window closes. Which do you want? *Please answer before Phase 3.*
+2. **Penta and Rota "till one year of age":** the draft stops all three doses
+   at 1 year. Should a series started before 1 year be allowed to finish
+   later? *Please answer before Phase 3.*
+3. **JE** is for endemic districts only, so it is loaded switched off. Is your
+   district endemic?
+4. **Vitamin A, HPV and Td in pregnancy** are not included. Should Vitamin A or
+   HPV be tracked? (HPV would need a sex-specific rule.)
+
+## Decisions made
+
+| Topic | Decision | Why |
+| --- | --- | --- |
+| Demo children | Seeded only with `SEED_DEMO_DATA=true` or `DEMO_MODE=true` | A real register must not fill with fake children that cannot be deleted |
+| Re-running the seed | Never overwrites an existing schedule or clinic | It must not undo an admin's changes |
+| Append-only doses | A database trigger rejects UPDATE and DELETE on `dose` | Holds even if application code has a bug |
+| Grace period | 7 days, stored in clinic settings | The spec says configurable but gives no value |
+| `/api/health` | No login or role check; returns no data | Docker needs it before anyone can log in. The one exception to the role-check rule |
+| Extra columns | `child.birth_weight_grams`, `child.consent_notice_version`, `dose.created_at` | Sections 3 and 8 need them; section 4 omits them |
+| Language | Stored in a cookie, no `/hi` URLs | Keeps `/` free for the landing page |
+| Fonts | Inter or Noto Sans Devanagari if installed, else system font | No internet needed. Bundling the fonts can come in Phase 6 |
+| Spec file name | The file is `Spec.md` | Refers to the same document the prompt calls SPEC.md |
+
+## To settle in Phase 3
+
+A correction is a new dose row pointing at the wrong one. That covers a wrong
+date or batch, but not "this dose was never given" (for example, recorded on the
+wrong child). That needs a way to mark a correction as cancelling the entry.

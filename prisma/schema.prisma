@@ -1,0 +1,224 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  DOCTOR
+  NURSE
+  DESK
+}
+
+enum Sex {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum ChildStatus {
+  ACTIVE
+  MOVED
+  DECEASED
+  OPTED_OUT
+}
+
+enum Severity {
+  MILD
+  MODERATE
+  SEVERE
+}
+
+enum CallOutcome {
+  REACHED
+  WILL_COME
+  WRONG_NUMBER
+  MOVED_AWAY
+  REFUSED
+}
+
+model Clinic {
+  id       String @id @default(cuid())
+  name     String
+  address  String
+  phone    String
+  settings Json   @default("{}")
+
+  @@map("clinic")
+}
+
+model User {
+  id           String  @id @default(cuid())
+  name         String
+  phone        String  @unique
+  passwordHash String  @map("password_hash")
+  role         Role
+  active       Boolean @default(true)
+
+  dosesGiven    Dose[]
+  adverseEvents AdverseEvent[]
+  calls         CallLog[]
+  auditEntries  AuditLog[]
+
+  @@map("user")
+}
+
+model Child {
+  id                   String      @id @default(cuid())
+  regNo                String      @unique @map("reg_no")
+  name                 String
+  dob                  DateTime    @db.Date
+  sex                  Sex
+  guardianName         String      @map("guardian_name")
+  guardianPhone        String      @map("guardian_phone")
+  area                 String
+  abhaNumber           String?     @map("abha_number")
+  birthWeightGrams     Int?        @map("birth_weight_grams")
+  consentAt            DateTime    @map("consent_at")
+  consentNoticeVersion String      @map("consent_notice_version")
+  status               ChildStatus @default(ACTIVE)
+  anonymised           Boolean     @default(false)
+  createdAt            DateTime    @default(now()) @map("created_at")
+
+  doses Dose[]
+  calls CallLog[]
+
+  @@index([status, dob])
+  @@index([area])
+  @@map("child")
+}
+
+model Vaccine {
+  id    String  @id @default(cuid())
+  code  String  @unique
+  name  String
+  route String
+  notes String?
+
+  scheduleRows ScheduleRow[]
+  batches      Batch[]
+
+  @@map("vaccine")
+}
+
+model ScheduleRow {
+  id              String  @id @default(cuid())
+  vaccineId       String  @map("vaccine_id")
+  doseNo          Int     @map("dose_no")
+  earliestDays    Int     @map("earliest_days")
+  recommendedDays Int     @map("recommended_days")
+  latestDays      Int?    @map("latest_days")
+  minGapDays      Int?    @map("min_gap_days")
+  requiresDoseId  String? @map("requires_dose_id")
+  active          Boolean @default(true)
+
+  vaccine      Vaccine       @relation(fields: [vaccineId], references: [id], onDelete: Restrict)
+  requiresDose ScheduleRow?  @relation("Requires", fields: [requiresDoseId], references: [id], onDelete: Restrict)
+  requiredBy   ScheduleRow[] @relation("Requires")
+  doses        Dose[]
+  calls        CallLog[]
+
+  @@unique([vaccineId, doseNo])
+  @@map("schedule_row")
+}
+
+/// Append-only. A database trigger rejects UPDATE and DELETE (see migration).
+/// An error is fixed by a new row that points at the wrong one.
+model Dose {
+  id               String   @id @default(cuid())
+  childId          String   @map("child_id")
+  scheduleRowId    String   @map("schedule_row_id")
+  givenOn          DateTime @map("given_on") @db.Date
+  batchId          String?  @map("batch_id")
+  site             String
+  givenById        String   @map("given_by")
+  notes            String?
+  correctsDoseId   String?  @unique @map("corrects_dose_id")
+  correctionReason String?  @map("correction_reason")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  child         Child          @relation(fields: [childId], references: [id], onDelete: Restrict)
+  scheduleRow   ScheduleRow    @relation(fields: [scheduleRowId], references: [id], onDelete: Restrict)
+  batch         Batch?         @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  givenBy       User           @relation(fields: [givenById], references: [id], onDelete: Restrict)
+  correctsDose  Dose?          @relation("Correction", fields: [correctsDoseId], references: [id], onDelete: Restrict)
+  correction    Dose?          @relation("Correction")
+  adverseEvents AdverseEvent[]
+
+  @@index([childId])
+  @@index([scheduleRowId])
+  @@index([givenOn])
+  @@map("dose")
+}
+
+model Batch {
+  id          String   @id @default(cuid())
+  vaccineId   String   @map("vaccine_id")
+  batchNo     String   @map("batch_no")
+  expiry      DateTime @db.Date
+  qtyReceived Int      @map("qty_received")
+  qtyWasted   Int      @default(0) @map("qty_wasted")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  vaccine Vaccine @relation(fields: [vaccineId], references: [id], onDelete: Restrict)
+  doses   Dose[]
+
+  @@unique([vaccineId, batchNo])
+  @@map("batch")
+}
+
+model AdverseEvent {
+  id           String   @id @default(cuid())
+  doseId       String   @map("dose_id")
+  description  String
+  severity     Severity
+  reportedById String   @map("reported_by")
+  at           DateTime @default(now())
+
+  dose       Dose @relation(fields: [doseId], references: [id], onDelete: Restrict)
+  reportedBy User @relation(fields: [reportedById], references: [id], onDelete: Restrict)
+
+  @@index([doseId])
+  @@map("adverse_event")
+}
+
+model CallLog {
+  id            String      @id @default(cuid())
+  childId       String      @map("child_id")
+  scheduleRowId String?     @map("schedule_row_id")
+  calledById    String      @map("called_by")
+  at            DateTime    @default(now())
+  outcome       CallOutcome
+  nextFollowUp  DateTime?   @map("next_follow_up") @db.Date
+  note          String?
+
+  child       Child        @relation(fields: [childId], references: [id], onDelete: Restrict)
+  scheduleRow ScheduleRow? @relation(fields: [scheduleRowId], references: [id], onDelete: Restrict)
+  calledBy    User         @relation(fields: [calledById], references: [id], onDelete: Restrict)
+
+  @@index([childId, at])
+  @@index([nextFollowUp])
+  @@map("call_log")
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?  @map("actor_user_id")
+  action      String
+  entity      String
+  entityId    String?  @map("entity_id")
+  at          DateTime @default(now())
+  ip          String?
+  meta        Json     @default("{}")
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([at])
+  @@index([entity, entityId])
+  @@map("audit_log")
+}

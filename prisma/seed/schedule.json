@@ -1,0 +1,53 @@
+{
+  "_comment": "Verify every row against the current Ministry of Health and Family Welfare Universal Immunisation Programme schedule before clinical use.",
+  "_source": "National Immunization Schedule PDF, nhm.gov.in (file metadata dated 2020), retrieved 2026-12-18. It states due ages and some maximum ages. It does NOT state minimum intervals: every minGapDays value here is an assumption. fIPV dose 3 and national PCV are not in that file. Ages are in days (week = 7, 9 months = 270, 16 months = 486, year = 365). See DECISIONS.md.",
+  "version": "2026-12-18-draft",
+  "vaccines": [
+    { "code": "BCG", "name": "BCG", "route": "Intradermal", "notes": "Left upper arm. 0.05 ml until 1 month of age, then 0.1 ml." },
+    { "code": "HEPB", "name": "Hepatitis B (birth dose)", "route": "Intramuscular", "notes": "Antero-lateral mid-thigh. Within 24 hours of birth." },
+    { "code": "OPV", "name": "Oral Polio Vaccine", "route": "Oral", "notes": "2 drops. Dose 0 is the birth dose; dose 4 is the booster." },
+    { "code": "PENTA", "name": "Pentavalent", "route": "Intramuscular", "notes": "Antero-lateral mid-thigh." },
+    { "code": "ROTA", "name": "Rotavirus Vaccine", "route": "Oral", "notes": "Volume depends on the formulation." },
+    { "code": "FIPV", "name": "Fractional Inactivated Polio Vaccine", "route": "Intradermal", "notes": "0.1 ml, right upper arm." },
+    { "code": "PCV", "name": "Pneumococcal Conjugate Vaccine", "route": "Intramuscular", "notes": "Antero-lateral mid-thigh. Dose 3 is the booster." },
+    { "code": "MR", "name": "Measles and Rubella", "route": "Subcutaneous", "notes": "Right upper arm." },
+    { "code": "JE", "name": "Japanese Encephalitis", "route": "Subcutaneous or intramuscular", "notes": "Endemic districts only. Route and site depend on the vaccine type." },
+    { "code": "DPT", "name": "DPT booster", "route": "Intramuscular", "notes": "Dose 1 and 2 are the first and second boosters." },
+    { "code": "TD", "name": "Tetanus and adult Diphtheria", "route": "Intramuscular", "notes": "Upper arm." }
+  ],
+  "rows": [
+    { "vaccine": "BCG", "dose": 1, "earliestDays": 0, "recommendedDays": 0, "latestDays": 365, "minGapDays": null, "requires": null, "active": true },
+    { "vaccine": "HEPB", "dose": 0, "earliestDays": 0, "recommendedDays": 0, "latestDays": 1, "minGapDays": null, "requires": null, "active": true },
+    { "vaccine": "OPV", "dose": 0, "earliestDays": 0, "recommendedDays": 0, "latestDays": 15, "minGapDays": null, "requires": null, "active": true },
+
+    { "vaccine": "OPV", "dose": 1, "earliestDays": 42, "recommendedDays": 42, "latestDays": 1825, "minGapDays": null, "requires": null, "active": true },
+    { "vaccine": "PENTA", "dose": 1, "earliestDays": 42, "recommendedDays": 42, "latestDays": 365, "minGapDays": null, "requires": null, "active": true },
+    { "vaccine": "ROTA", "dose": 1, "earliestDays": 42, "recommendedDays": 42, "latestDays": 365, "minGapDays": null, "requires": null, "active": true },
+    { "vaccine": "FIPV", "dose": 1, "earliestDays": 42, "recommendedDays": 42, "latestDays": null, "minGapDays": null, "requires": null, "active": true },
+    { "vaccine": "PCV", "dose": 1, "earliestDays": 42, "recommendedDays": 42, "latestDays": null, "minGapDays": null, "requires": null, "active": true },
+
+    { "vaccine": "OPV", "dose": 2, "earliestDays": 70, "recommendedDays": 70, "latestDays": 1825, "minGapDays": 28, "requires": { "vaccine": "OPV", "dose": 1 }, "active": true },
+    { "vaccine": "PENTA", "dose": 2, "earliestDays": 70, "recommendedDays": 70, "latestDays": 365, "minGapDays": 28, "requires": { "vaccine": "PENTA", "dose": 1 }, "active": true },
+    { "vaccine": "ROTA", "dose": 2, "earliestDays": 70, "recommendedDays": 70, "latestDays": 365, "minGapDays": 28, "requires": { "vaccine": "ROTA", "dose": 1 }, "active": true },
+
+    { "vaccine": "OPV", "dose": 3, "earliestDays": 98, "recommendedDays": 98, "latestDays": 1825, "minGapDays": 28, "requires": { "vaccine": "OPV", "dose": 2 }, "active": true },
+    { "vaccine": "PENTA", "dose": 3, "earliestDays": 98, "recommendedDays": 98, "latestDays": 365, "minGapDays": 28, "requires": { "vaccine": "PENTA", "dose": 2 }, "active": true },
+    { "vaccine": "ROTA", "dose": 3, "earliestDays": 98, "recommendedDays": 98, "latestDays": 365, "minGapDays": 28, "requires": { "vaccine": "ROTA", "dose": 2 }, "active": true },
+    { "vaccine": "FIPV", "dose": 2, "earliestDays": 98, "recommendedDays": 98, "latestDays": null, "minGapDays": 56, "requires": { "vaccine": "FIPV", "dose": 1 }, "active": true },
+    { "vaccine": "PCV", "dose": 2, "earliestDays": 98, "recommendedDays": 98, "latestDays": null, "minGapDays": 56, "requires": { "vaccine": "PCV", "dose": 1 }, "active": true },
+
+    { "vaccine": "MR", "dose": 1, "earliestDays": 270, "recommendedDays": 270, "latestDays": 1825, "minGapDays": null, "requires": null, "active": true },
+    { "vaccine": "JE", "dose": 1, "earliestDays": 270, "recommendedDays": 270, "latestDays": null, "minGapDays": null, "requires": null, "active": false },
+    { "vaccine": "PCV", "dose": 3, "earliestDays": 270, "recommendedDays": 270, "latestDays": null, "minGapDays": 56, "requires": { "vaccine": "PCV", "dose": 2 }, "active": true },
+    { "vaccine": "FIPV", "dose": 3, "earliestDays": 270, "recommendedDays": 270, "latestDays": null, "minGapDays": 56, "requires": { "vaccine": "FIPV", "dose": 2 }, "active": true },
+
+    { "vaccine": "MR", "dose": 2, "earliestDays": 486, "recommendedDays": 486, "latestDays": 1825, "minGapDays": 28, "requires": { "vaccine": "MR", "dose": 1 }, "active": true },
+    { "vaccine": "JE", "dose": 2, "earliestDays": 486, "recommendedDays": 486, "latestDays": null, "minGapDays": 28, "requires": { "vaccine": "JE", "dose": 1 }, "active": false },
+    { "vaccine": "DPT", "dose": 1, "earliestDays": 486, "recommendedDays": 486, "latestDays": null, "minGapDays": 180, "requires": { "vaccine": "PENTA", "dose": 3 }, "active": true },
+    { "vaccine": "OPV", "dose": 4, "earliestDays": 486, "recommendedDays": 486, "latestDays": 1825, "minGapDays": 180, "requires": { "vaccine": "OPV", "dose": 3 }, "active": true },
+
+    { "vaccine": "DPT", "dose": 2, "earliestDays": 1825, "recommendedDays": 1825, "latestDays": null, "minGapDays": 180, "requires": { "vaccine": "DPT", "dose": 1 }, "active": true },
+    { "vaccine": "TD", "dose": 1, "earliestDays": 3650, "recommendedDays": 3650, "latestDays": null, "minGapDays": null, "requires": null, "active": true },
+    { "vaccine": "TD", "dose": 2, "earliestDays": 5840, "recommendedDays": 5840, "latestDays": null, "minGapDays": null, "requires": null, "active": true }
+  ]
+}
