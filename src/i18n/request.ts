@@ -6,7 +6,7 @@ export type Locale = (typeof locales)[number];
 
 // The language is a cookie rather than a URL prefix.
 export default getRequestConfig(async () => {
-  const requested = (await cookies()).get("NEXT_LOCALE")?.value;
+  const requested = (await cookies()).get("vaxtrack_locale")?.value;
   const locale: Locale = locales.find((l) => l === requested) ?? "en";
 
   return {

@@ -1,13 +1,132 @@
 {
-  "app": {
-    "name": "VaxTrack",
-    "tagline": "Child immunisation register and due list"
-  },
+  "app": { "name": "VaxTrack", "tagline": "Child immunisation register and due list" },
   "setup": {
     "database": "Database",
     "connected": "Connected",
     "unreachable": "Not reachable",
     "scheduleRows": "Active schedule rows",
-    "scheduleWarning": "Verify the vaccine schedule against the current official one before clinical use."
+    "scheduleWarning": "Verify the vaccine schedule against the current official one before clinical use.",
+    "signIn": "Sign in"
+  },
+  "common": { "save": "Save", "edit": "Edit", "cancel": "Cancel", "saved": "Saved." },
+  "roles": { "ADMIN": "Admin", "DOCTOR": "Doctor", "NURSE": "Nurse", "DESK": "Front desk" },
+  "login": {
+    "title": "Sign in with your phone number",
+    "phone": "Phone number",
+    "password": "Password",
+    "submit": "Sign in",
+    "invalid": "Wrong phone number or password.",
+    "locked": "Too many wrong attempts. Try again in 15 minutes.",
+    "failed": "Could not sign in. Check the connection and try again."
+  },
+  "nav": {
+    "dashboard": "Home",
+    "stock": "Stock",
+    "schedule": "Schedule",
+    "vaccines": "Vaccines",
+    "users": "Users",
+    "clinic": "Clinic",
+    "logout": "Sign out"
+  },
+  "dashboard": {
+    "title": "Home",
+    "dueComing": "Due and overdue counts appear here once children and doses can be recorded.",
+    "stockWarnings": "Stock warnings",
+    "noWarnings": "No stock warnings.",
+    "low": "{vaccine}: low stock, {count} doses left",
+    "nearExpiry": "{vaccine} batch {batch} expires soon ({date})",
+    "expired": "{vaccine} batch {batch} has expired ({date}). Do not use."
+  },
+  "stock": {
+    "title": "Vaccine stock",
+    "vaccine": "Vaccine",
+    "batch": "Batch number",
+    "expiry": "Expiry date",
+    "received": "Doses received",
+    "used": "Used",
+    "wasted": "Wasted",
+    "remaining": "Left",
+    "expired": "expired",
+    "near": "expiring soon",
+    "ok": "ok",
+    "empty": "No batches yet.",
+    "add": "Add batch",
+    "choose": "Choose a vaccine",
+    "trackingOff": "Stock tracking is off in the clinic settings."
+  },
+  "account": {
+    "title": "My account",
+    "current": "Current password",
+    "new": "New password",
+    "note": "At least 10 characters. You will be signed out and asked to sign in again.",
+    "submit": "Change password"
+  },
+  "clinic": {
+    "title": "Clinic profile",
+    "name": "Clinic name",
+    "phone": "Phone",
+    "address": "Address",
+    "graceDays": "Days after the due date before a dose is overdue",
+    "lowStockThreshold": "Warn when doses left are at or below",
+    "nearExpiryDays": "Warn this many days before expiry",
+    "stockTracking": "Track vaccine stock",
+    "missing": "No clinic yet. Run the database seed."
+  },
+  "users": {
+    "title": "Users",
+    "name": "Name",
+    "phone": "Phone number",
+    "role": "Role",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "add": "Add user",
+    "editUser": "Edit {name}",
+    "password": "Password (at least 10 characters)",
+    "newPassword": "New password (leave empty to keep)"
+  },
+  "vaccines": {
+    "title": "Vaccines",
+    "code": "Code",
+    "name": "Name",
+    "route": "Route",
+    "notes": "Notes",
+    "add": "Add vaccine",
+    "editVaccine": "Edit {code}"
+  },
+  "schedule": {
+    "title": "Vaccine schedule",
+    "warning": "Ages are in days. Verify every row against the current Ministry of Health and Family Welfare Universal Immunisation Programme schedule before clinical use.",
+    "dose": "Dose",
+    "earliest": "Earliest",
+    "recommended": "Recommended",
+    "latest": "Latest",
+    "minGap": "Minimum gap",
+    "requires": "After",
+    "status": "Status",
+    "on": "On",
+    "off": "Off",
+    "download": "Download as CSV",
+    "import": "Change the schedule",
+    "importHelp": "Download the CSV, edit it, then choose it here. You see every change before it is applied. A dose missing from the file is switched off, never deleted.",
+    "csvFile": "Schedule CSV file",
+    "fromSeed": "Compare with the schedule.json file",
+    "preview": "What will change",
+    "noChanges": "Nothing would change.",
+    "newVaccines": "New vaccines: {list}",
+    "added": "New doses: {list}",
+    "deactivated": "Switched off: {list}",
+    "unchanged": "Unchanged rows: {count}",
+    "apply": "Apply these changes"
+  },
+  "errors": {
+    "NETWORK": "Could not reach the server. Try again.",
+    "FORBIDDEN": "Your role does not allow this.",
+    "CONFLICT": "That already exists.",
+    "NOT_FOUND": "Not found.",
+    "LAST_ADMIN": "There must be at least one active admin.",
+    "WRONG_PASSWORD": "The current password is wrong.",
+    "TOO_MANY_ATTEMPTS": "Too many wrong attempts. Try again in 15 minutes.",
+    "BATCH_EXPIRED": "This batch has already expired."
   }
 }

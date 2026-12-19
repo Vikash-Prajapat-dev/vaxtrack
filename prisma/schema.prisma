@@ -59,6 +59,10 @@ model User {
   passwordHash String  @map("password_hash")
   role         Role
   active       Boolean @default(true)
+  /// Bumped on a password change, which signs out every existing session.
+  tokenVersion Int       @default(0) @map("token_version")
+  failedLogins Int       @default(0) @map("failed_logins")
+  lockedUntil  DateTime? @map("locked_until")
 
   dosesGiven    Dose[]
   adverseEvents AdverseEvent[]

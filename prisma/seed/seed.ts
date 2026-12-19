@@ -13,6 +13,9 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 import { toDbDate, todayInKolkata, addDays } from "../../src/lib/dates";
 import { doseKey, parseScheduleFile, type ScheduleFile } from "../../src/lib/schedule-file";
+import { defaultSettings } from "../../src/lib/settings";
+import { createUserSchema } from "../../src/lib/validation";
+import { hashPassword } from "../../src/server/password";
 import { buildDemoChildren } from "./demo-data";
 import raw from "./schedule.json";
 
@@ -25,10 +28,32 @@ async function seedClinic(tx: Prisma.TransactionClient) {
       name: "Demo Clinic",
       address: "Set the address in the clinic profile",
       phone: "0000000000",
-      settings: { graceDays: 7, stockTracking: true },
+      settings: { ...defaultSettings },
     },
   });
   console.log("Created clinic profile.");
+}
+
+/** The first admin, who then adds everyone else in the app. */
+async function seedAdmin(tx: Prisma.TransactionClient) {
+  if ((await tx.user.count({ where: { role: "ADMIN" } })) > 0) return;
+  const { ADMIN_PHONE, ADMIN_PASSWORD, ADMIN_NAME } = process.env;
+  if (!ADMIN_PHONE || !ADMIN_PASSWORD) {
+    console.log("No admin yet: set ADMIN_PHONE and ADMIN_PASSWORD, then seed again.");
+    return;
+  }
+  const admin = createUserSchema.safeParse({
+    name: ADMIN_NAME || "Admin",
+    phone: ADMIN_PHONE,
+    password: ADMIN_PASSWORD,
+    role: "ADMIN",
+  });
+  if (!admin.success) {
+    throw new Error(`Admin not created: ${admin.error.issues.map((i) => i.message).join("; ")}`);
+  }
+  const { password, ...data } = admin.data;
+  await tx.user.create({ data: { ...data, passwordHash: await hashPassword(password) } });
+  console.log("Created the first admin.");
 }
 
 async function seedSchedule(tx: Prisma.TransactionClient, file: ScheduleFile) {
@@ -88,6 +113,13 @@ async function seedDemoData(tx: Prisma.TransactionClient, file: ScheduleFile) {
   const rows = await tx.scheduleRow.findMany({ include: { vaccine: true } });
   const rowByKey = new Map(rows.map((r) => [doseKey({ vaccine: r.vaccine.code, dose: r.doseNo }), r]));
 
+  const children = buildDemoChildren(file.rows, today);
+  const dosesByVaccine = new Map<string, number>();
+  for (const dose of children.flatMap((c) => c.doses)) {
+    const id = rowByKey.get(dose.key)?.vaccineId;
+    if (id) dosesByVaccine.set(id, (dosesByVaccine.get(id) ?? 0) + 1);
+  }
+
   const batchByVaccine = new Map<string, string>();
   for (const vaccine of await tx.vaccine.findMany()) {
     const batch = await tx.batch.upsert({
@@ -97,13 +129,13 @@ async function seedDemoData(tx: Prisma.TransactionClient, file: ScheduleFile) {
         vaccineId: vaccine.id,
         batchNo: `DEMO-${vaccine.code}`,
         expiry: toDbDate(addDays(today, 365)),
-        qtyReceived: 200,
+        // Enough to cover the demo doses, with some left in stock.
+        qtyReceived: (dosesByVaccine.get(vaccine.id) ?? 0) + 40,
       },
     });
     batchByVaccine.set(vaccine.id, batch.id);
   }
 
-  const children = buildDemoChildren(file.rows, today);
   for (const child of children) {
     const doses = child.doses.flatMap((dose) => {
       const row = rowByKey.get(dose.key);
@@ -143,6 +175,7 @@ async function main() {
   await db.$transaction(
     async (tx) => {
       await seedClinic(tx);
+      await seedAdmin(tx);
       await seedSchedule(tx, file);
       if (demo) await seedDemoData(tx, file);
       else console.log("No demo children (set SEED_DEMO_DATA=true to add them).");

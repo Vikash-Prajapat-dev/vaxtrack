@@ -1,0 +1,80 @@
+// Zod schemas shared by the API routes.
+import { z } from "zod";
+import { clinicSettingsSchema } from "./settings";
+
+export const ROLES = ["ADMIN", "DOCTOR", "NURSE", "DESK"] as const;
+
+/** Accepts "+91 98765-43210" and stores "9876543210". */
+export function normalisePhone(value: string): string {
+  const digits = value.replace(/[\s\-()]/g, "");
+  return digits.replace(/^\+91/, "");
+}
+
+export const phoneSchema = z
+  .string()
+  .transform(normalisePhone)
+  .pipe(z.string().regex(/^\d{10}$/, "Phone must be 10 digits"));
+
+// bcrypt ignores everything after 72 bytes, so longer passwords are refused.
+export const passwordSchema = z
+  .string()
+  .min(10, "Password must be at least 10 characters")
+  .refine((p) => new TextEncoder().encode(p).length <= 72, "Password is too long");
+
+const name = z.string().trim().min(1).max(100);
+
+export const createUserSchema = z.object({
+  name,
+  phone: phoneSchema,
+  password: passwordSchema,
+  role: z.enum(ROLES),
+});
+
+export const updateUserSchema = z
+  .object({
+    name,
+    role: z.enum(ROLES),
+    active: z.boolean(),
+    password: passwordSchema,
+  })
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, "Nothing to change");
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: passwordSchema,
+});
+
+export const clinicSchema = z.object({
+  name,
+  address: z.string().trim().min(1).max(300),
+  phone: z.string().trim().min(3).max(20),
+  settings: clinicSettingsSchema,
+});
+
+export const createVaccineSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9_]{1,16}$/, "Code: up to 16 letters, digits or _"),
+  name,
+  route: name,
+  notes: z.string().trim().max(500).optional(),
+});
+
+export const updateVaccineSchema = createVaccineSchema.omit({ code: true });
+
+const calendarDate = z.iso.date();
+
+export const createBatchSchema = z.object({
+  vaccineId: z.string().min(1),
+  batchNo: z.string().trim().min(1).max(50),
+  expiry: calendarDate,
+  qtyReceived: z.number().int().min(1).max(100_000),
+});
+
+export const importScheduleSchema = z.discriminatedUnion("source", [
+  z.object({ source: z.literal("seed"), apply: z.boolean() }),
+  z.object({ source: z.literal("csv"), csv: z.string().min(1).max(100_000), apply: z.boolean() }),
+]);

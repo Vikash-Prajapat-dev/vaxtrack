@@ -29,6 +29,11 @@ services:
     environment:
       DATABASE_URL: postgresql://vaxtrack:${POSTGRES_PASSWORD}@db:5432/vaxtrack
       APP_URL: ${APP_URL:-http://localhost:3011}
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
+      # Used by the seed to create the first admin.
+      ADMIN_NAME: ${ADMIN_NAME:-}
+      ADMIN_PHONE: ${ADMIN_PHONE:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       DEMO_MODE: ${DEMO_MODE:-false}
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
       RETENTION_YEARS: ${RETENTION_YEARS:-10}

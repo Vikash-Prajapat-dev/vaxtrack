@@ -82,6 +82,21 @@ dash means none is set.
 | Spec file name | The file is `Spec.md` | Refers to the same document the prompt calls SPEC.md |
 | Database port | 5470 on this computer (`DB_PORT`), reachable from this computer only | 5432 is often taken by another PostgreSQL |
 
+## Phase 2 decisions
+
+| Topic | Decision | Why |
+| --- | --- | --- |
+| First admin | Created by the seed from `ADMIN_PHONE` and `ADMIN_PASSWORD` | No default password ships with the app |
+| Wrong passwords | Account locks for 15 minutes after 5 | Stops guessing. A side effect: someone on the network could lock a colleague out for 15 minutes |
+| Secure cookies | `Secure` only when the app is opened over HTTPS | A clinic LAN is usually plain HTTP, where Secure cookies would block all sign-in. **Over plain HTTP, others on the network can read passwords and records.** Put HTTPS in front if the network is shared |
+| Sessions | 12 hours; role and active state read from the database on every request | Deactivating a user takes effect at once |
+| Schedule import | CSV upload or the `schedule.json` file, always previewed first | The spec asks for CSV, the Phase 2 prompt for JSON |
+| Rows missing from an import | Switched off, never deleted | Recorded doses point at them |
+| Doctor and schedule | Can view and download, not change | Section 2: the doctor reviews, the admin edits |
+| Stock | List and add batches. Recording wastage comes in Phase 5 | Phase 2 asks for the stock list |
+| Own password | Every user can change it | Otherwise the admin knows everyone's password |
+| Audit | Sign-ins and admin changes are logged now; the viewer comes in Phase 5 | History cannot be added afterwards |
+
 ## To settle in Phase 3
 
 A correction is a new dose row pointing at the wrong one. That covers a wrong

@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { checkHealth } from "@/lib/health";
 
@@ -29,6 +30,12 @@ export default async function HomePage() {
             <dd className="font-medium">{health.scheduleRows}</dd>
           </dl>
           <p className="bg-muted rounded-lg p-3 text-sm">{setup("scheduleWarning")}</p>
+          <Link
+            href="/login"
+            className="bg-primary text-primary-foreground rounded-md px-4 py-2 text-center text-sm font-medium"
+          >
+            {setup("signIn")}
+          </Link>
         </CardContent>
       </Card>
     </main>
