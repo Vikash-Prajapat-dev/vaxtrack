@@ -429,8 +429,8 @@
     "today": "Due today",
     "soon": "In 3 days",
     "problemTitle": "The problem",
-    "problemFigure": "WHO and UNICEF estimated that 1.6 million (16 lakh) children in India had not received even the first dose of a diphtheria-tetanus-pertussis vaccine in 2023. Estimates are revised every year.",
-    "source": "Source (Deccan Herald, July 2024)",
+    "problemFigure": "WHO and UNICEF estimate that 679,000 (6.79 lakh) children in India did not receive a single vaccine in their first year in 2025. Estimates are revised every year.",
+    "source": "Source (UNICEF India, July 2026)",
     "problemPaper": "A private clinic or small hospital often records vaccines on a paper card and in a diary. Neither says who is due next week, or who missed a dose and should be called.",
     "howTitle": "How it works",
     "how_register": "Register the child with the guardian's consent.",
@@ -469,8 +469,7 @@
     "faq_change": "Can I change the schedule?",
     "faq_change_answer": "Yes. An admin downloads it as CSV, edits it and uploads it, seeing every change before it applies.",
     "repoSoon": "GitHub link coming soon",
-    "licence": "MIT licence",
-    "contact": "Contact: to be added"
+    "licence": "MIT licence"
   },
   "demo": {
     "banner": "Demo with sample data, do not enter real children's details.",

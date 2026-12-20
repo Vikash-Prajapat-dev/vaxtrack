@@ -5,7 +5,7 @@ import { LanguageToggle } from "@/components/language-toggle";
 import { isDemo } from "@/lib/demo";
 
 const PROBLEM_SOURCE =
-  "https://www.deccanherald.com/amp/story/india%2F16-lakh-indian-kids-missed-vital-vaccine-shots-in-2023-who-unicef-report-3105641";
+  "https://www.unicef.org/india/press-releases/global-childhood-immunization-coverage-inches-forward-despite-conflict-and-hesitancy";
 
 const primary =
   "bg-primary text-primary-foreground inline-flex min-h-11 items-center justify-center rounded-md px-5 text-sm font-semibold";
@@ -189,7 +189,6 @@ export default async function LandingPage() {
             <span>{t("repoSoon")}</span>
           )}
           <span>{t("licence")}</span>
-          <span>{t("contact")}</span>
         </div>
       </footer>
     </div>

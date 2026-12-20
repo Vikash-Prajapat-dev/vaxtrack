@@ -167,7 +167,7 @@ a short time.
 
 | Topic | Decision | Why |
 | --- | --- | --- |
-| Zero-dose figure | The landing page gives the 2023 figure with its year and says estimates are revised | Later estimates appear to be lower. **Check the latest before publishing** |
+| Zero-dose figure | The landing page gives the 2025 estimate (679,000) from UNICEF India, July 2026 | Estimates are revised each July; update it then |
 | Demo sign-ins | Four published accounts, one per role; no lockout; password and user changes switched off | One visitor must not shut out the others |
 | Demo reset | Nightly, at `GET /api/demo/reset`, guarded by `CRON_SECRET` instead of a role | No one is signed in. With `/api/health`, the only routes without a role check |
 | Protecting real data | Demo seed and reset refuse any database that was not empty when first made a demo | `DEMO_MODE` set by mistake must not wipe a register |
@@ -176,7 +176,7 @@ a short time.
 | Installable | Only over HTTPS or localhost | A browser rule |
 | Fonts | Inter and Noto Sans Devanagari downloaded at build time and served by the app | Hindi looks the same on every device; still no internet needed to run |
 | Vaccine names | Stay in English on Hindi screens | They are schedule data. **Say if you want Hindi names** |
-| Landing page links | GitHub link and demo button appear once `REPO_URL` and `DEMO_URL` are set | Neither exists yet. The contact line is a placeholder; no email |
+| Landing page links | GitHub link and demo button appear once `REPO_URL` and `DEMO_URL` are set | No email or contact line in the footer |
 | Hindi | Written by the assistant | **Have a fluent reader check all of `messages/hi.json`** |
 
 ## Phase 7 decisions
