@@ -186,6 +186,6 @@ a short time.
 | "Advance the system date" | A test-only file, `tests/e2e/fake-clock.mjs`, shifts the server's clock. The app has no date override | An override in the app could be used to back-date records |
 | Call time | Stored from the app's clock, not the database library's default | The same clock decides "today" for the call list |
 | Test databases | API and browser tests each use their own `..._test` database and empty it | Never the clinic's data |
-| CI | Tests on every push, plus a Docker install from nothing with a backup and restore | **Not yet run on GitHub: nothing has been pushed** |
+| CI | Tests on every push, plus a Docker install from nothing with a backup and restore | Both jobs passed on the first push |
 | Lost admin password | A documented database command makes a new admin; no reset screen | A reset screen without sign-in would be a way in |
 | Dependency warnings | `npm audit` lists 9, including 2 critical in the test runner (`tinypool`, via Vitest 3). Not upgraded | Vitest and tinypool are not in the app's Docker image; Vitest 5 is a breaking change |

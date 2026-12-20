@@ -5,6 +5,8 @@ hospitals, in English and Hindi. It registers children, works out which vaccine
 is due when, lists who to call, tracks vaccine stock, prints the vaccination
 card and reports coverage and dropout. It does not connect to U-WIN.
 
+**[Try the live demo](https://vaxtrack-eight.vercel.app)** (invented children only; never enter real details).
+
 - **Setting up a clinic?** Follow the [admin guide](ADMIN_GUIDE.md).
 - Full specification: [Spec.md](Spec.md). Choices made: [DECISIONS.md](DECISIONS.md).
 - **Not yet used in a clinic.** A doctor must check the schedule first.

@@ -20,10 +20,10 @@ PowerShell). You do not need to be a programmer.
 
 ## 2. Install
 
-Download VaxTrack (the address is on the project page) and open its folder:
+Download VaxTrack and open its folder:
 
 ```sh
-git clone <project address> vaxtrack
+git clone https://github.com/Vikash-Prajapat-dev/vaxtrack.git vaxtrack
 cd vaxtrack
 ```
 
