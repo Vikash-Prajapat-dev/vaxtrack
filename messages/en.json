@@ -40,11 +40,12 @@
     "users": "Users",
     "clinic": "Clinic",
     "logout": "Sign out",
-    "children": "Children"
+    "children": "Children",
+    "due": "Due list"
   },
   "dashboard": {
     "title": "Home",
-    "dueComing": "Due and overdue lists come in the next phase. Open a child to see what is due for them.",
+    "dueComing": "Records of what each child is due are on their own page.",
     "stockWarnings": "Stock warnings",
     "noWarnings": "No stock warnings.",
     "low": "{vaccine}: low stock, {count} doses left",
@@ -53,7 +54,13 @@
     "findChild": "Find a child",
     "register": "Register a child",
     "reactions": "Reactions reported in the last 30 days",
-    "noReactions": "None reported."
+    "noReactions": "None reported.",
+    "dueCount": "Children due this week",
+    "overdueCount": "Children overdue",
+    "followUpCount": "Follow-up calls now",
+    "repeats": "Invalid doses to repeat",
+    "noRepeats": "None.",
+    "more": "and {count} more"
   },
   "stock": {
     "title": "Vaccine stock",
@@ -158,7 +165,9 @@
     "DATE_BEFORE_BIRTH": "That date is before the child was born.",
     "BATCH_REQUIRED": "Choose the batch.",
     "WRONG_BATCH": "That batch is not of this vaccine.",
-    "DOSE_SWITCHED_OFF": "This dose is switched off in the schedule."
+    "DOSE_SWITCHED_OFF": "This dose is switched off in the schedule.",
+    "BAD_RANGE": "Choose an end date within a year after the start date.",
+    "DATE_IN_PAST": "The follow-up date is in the past."
   },
   "children": {
     "title": "Children",
@@ -252,5 +261,61 @@
     "description": "What happened",
     "savedInvalid": "Saved, but this dose is invalid and must be repeated.",
     "savedStock": "Saved. The stock count for this batch is now below zero: check the stock."
+  },
+  "due": {
+    "title": "Due and overdue",
+    "overdueTab": "Overdue ({count})",
+    "dueTab": "Due soon ({count})",
+    "vaccine": "Vaccine",
+    "area": "Area",
+    "all": "All",
+    "from": "From",
+    "to": "To",
+    "show": "Show",
+    "print": "Printable call list",
+    "printNow": "Print",
+    "back": "Back to the list",
+    "empty": "No children in this list.",
+    "shown": "Showing {shown} of {total} children",
+    "previous": "Previous",
+    "next": "Next",
+    "child": "Child",
+    "guardian": "Guardian and phone",
+    "vaccines": "Vaccines and due date",
+    "outcomeColumn": "Outcome of the call",
+    "printedOn": "Call list made on {date}. Contains personal details of children: keep it safe and destroy it after use.",
+    "printSkips": "Children waiting for a later follow-up date are left out.",
+    "printLimit": "Only the first {count} are printed. Filter by area to print the rest."
+  },
+  "calls": {
+    "FOLLOW_UP": "Follow up now",
+    "NOT_CALLED": "Not called yet",
+    "CALLED": "Called",
+    "WAITING": "Waiting until {date}",
+    "REACHED": "Reached",
+    "WILL_COME": "Will come on a date",
+    "WRONG_NUMBER": "Wrong number",
+    "MOVED_AWAY": "Moved away",
+    "REFUSED": "Refused",
+    "record": "Record a call",
+    "outcome": "What happened",
+    "comeDate": "Date they will come",
+    "followUp": "Follow-up date (optional)",
+    "note": "Note (optional)",
+    "reason": "Reason for refusing",
+    "movedNote": "Saving marks the child as moved and takes them off the lists.",
+    "wrongNumberNote": "Correct the phone number on the child's page.",
+    "last": "{date}: {outcome}",
+    "next": "Follow up on {date}",
+    "history": "Calls",
+    "none": "No calls recorded."
+  },
+  "catchUp": {
+    "title": "Catch-up suggestion",
+    "note": "The earliest date for each remaining dose if each one is given as soon as allowed. A suggestion for the doctor, not a prescription. It uses only the gaps in the schedule: check age limits, other catch-up rules and which vaccines can be given together.",
+    "dose": "Dose",
+    "earliest": "Earliest date",
+    "today": "Today",
+    "cannot": "Cannot be completed before the latest age"
   }
 }

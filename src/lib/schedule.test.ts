@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "./dates";
-import { assessDoses, timeline, type GivenDose, type ScheduleRule } from "./schedule";
+import {
+  assessDoses,
+  catchUp,
+  dueInWindow,
+  timeline,
+  type GivenDose,
+  type ScheduleRule,
+} from "./schedule";
 
 // Made-up rules, so these tests do not depend on the real schedule.
 const rule = (id: string, over: Partial<ScheduleRule> = {}): ScheduleRule => ({
@@ -175,5 +182,71 @@ describe("calendar days", () => {
 
   it("crosses a year end", () => {
     expect(due("2026-12-30", 42).eligibleOn).toBe("2027-02-10");
+  });
+});
+
+describe("catch-up dates", () => {
+  const A3 = rule("A3", { earliestDays: 98, recommendedDays: 98, minGapDays: 28, requiresId: "A2" });
+  const plan = (todayAge: number, rules: ScheduleRule[], doses: GivenDose[] = []) =>
+    Object.fromEntries(
+      catchUp({ dob, today: day(todayAge), rules, doses, repeatGapDays: 28 }).map((s) => [
+        s.rowId,
+        s.earliestOn,
+      ]),
+    );
+
+  it("spaces a late course by the minimum gaps, starting today", () => {
+    expect(plan(200, [A1, A2, A3])).toEqual({ A1: day(200), A2: day(228), A3: day(256) });
+  });
+
+  it("counts from a dose already given", () => {
+    expect(plan(200, [A1, A2, A3], [dose("d", "A1", 190)])).toEqual({ A2: day(218), A3: day(246) });
+  });
+
+  it("keeps a later dose at its earliest age", () => {
+    const booster = rule("B", { earliestDays: 486, recommendedDays: 486, minGapDays: 180, requiresId: "A1" });
+    expect(plan(200, [A1, booster]).B).toBe(day(486));
+    expect(plan(400, [A1, booster]).B).toBe(day(580));
+  });
+
+  it("says when a dose can no longer fit before its latest age", () => {
+    const rules = [A1, A2, A3].map((r) => ({ ...r, latestDays: 365 }));
+    expect(plan(320, rules)).toEqual({ A1: day(320), A2: day(348), A3: null });
+  });
+
+  it("leaves out doses that are already too late", () => {
+    const birth = rule("BIRTH", { earliestDays: 0, recommendedDays: 0, latestDays: 1 });
+    expect(plan(200, [birth, A1])).toEqual({ A1: day(200) });
+  });
+
+  it("waits the repeat gap after an invalid dose", () => {
+    expect(plan(50, [A1], [dose("d", "A1", 40)]).A1).toBe(day(68));
+  });
+
+  it("ignores switched-off doses", () => {
+    expect(plan(200, [rule("OFF", { active: false })])).toEqual({});
+  });
+});
+
+describe("due in a date window", () => {
+  // Due from age 42; counted as due until age 49, overdue from 50.
+  const at = (todayAge: number) => run(todayAge, [A1]).A1!;
+  const inWindow = (todayAge: number, from: number, to: number) =>
+    dueInWindow(at(todayAge), day(from), day(to));
+
+  it("includes a dose due now or becoming due inside the window", () => {
+    expect(inWindow(45, 45, 51)).toBe(true);
+    expect(inWindow(36, 36, 42)).toBe(true);
+    expect(inWindow(35, 35, 41)).toBe(false);
+  });
+
+  it("leaves out a dose whose due days end before the window", () => {
+    expect(inWindow(42, 49, 55)).toBe(true);
+    expect(inWindow(42, 50, 56)).toBe(false);
+  });
+
+  it("never lists an overdue or completed dose as due", () => {
+    expect(inWindow(60, 40, 70)).toBe(false);
+    expect(dueInWindow(run(45, [A1], [dose("d", "A1", 42)]).A1!, day(40), day(60))).toBe(false);
   });
 });

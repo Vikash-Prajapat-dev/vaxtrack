@@ -1,7 +1,7 @@
 # VaxTrack
 
 Free, open-source child immunisation register and due list for clinics and small
-hospitals. **Under construction: Phase 3 of 7.** Full specification in
+hospitals. **Under construction: Phase 4 of 7.** Full specification in
 [Spec.md](Spec.md).
 
 > Verify the vaccine schedule against the current official one before clinical
@@ -36,6 +36,8 @@ docker compose exec -e SEED_DEMO_DATA=true app npx prisma db seed
 | Vaccination record (view) | | yes | yes | yes |
 | Record a dose, note a reaction | | yes | yes | |
 | Correct a dose | | yes | | |
+| Due and overdue lists, printed call list | | yes | yes | yes |
+| Record a call | | | yes | yes |
 | Vaccine stock | yes | | yes | |
 | Schedule (view) | yes | yes | | |
 | Schedule (change), vaccines, users, clinic | yes | | | |

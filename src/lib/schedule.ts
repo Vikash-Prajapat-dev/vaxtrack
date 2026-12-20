@@ -47,17 +47,35 @@ function later(a: string, b: string): string {
   return a > b ? a : b;
 }
 
+/** The due list runs every child through the same rules, so sort them once. */
+const prepared = new WeakMap<
+  readonly ScheduleRule[],
+  { ordered: ScheduleRule[]; byId: Map<string, ScheduleRule> }
+>();
+
+function prepare(rules: readonly ScheduleRule[]) {
+  let result = prepared.get(rules);
+  if (!result) {
+    const ordered = [...rules].sort((a, b) => a.earliestDays - b.earliestDays);
+    result = { ordered, byId: new Map(ordered.map((r) => [r.id, r])) };
+    prepared.set(rules, result);
+  }
+  return result;
+}
+
 function assess(
   dob: string,
   rules: readonly ScheduleRule[],
   doses: readonly GivenDose[],
   repeatGapDays: number,
 ) {
-  const ordered = [...rules].sort((a, b) => a.earliestDays - b.earliestDays);
-  const byId = new Map(ordered.map((r) => [r.id, r]));
+  const { ordered, byId } = prepare(rules);
   const byRow = new Map<string, GivenDose[]>();
-  for (const dose of [...doses].sort((a, b) => a.givenOn.localeCompare(b.givenOn))) {
-    byRow.set(dose.rowId, [...(byRow.get(dose.rowId) ?? []), dose]);
+  // Plain string comparison sorts YYYY-MM-DD correctly, and is far quicker.
+  for (const dose of [...doses].sort((a, b) => (a.givenOn < b.givenOn ? -1 : a.givenOn > b.givenOn ? 1 : 0))) {
+    const list = byRow.get(dose.rowId);
+    if (list) list.push(dose);
+    else byRow.set(dose.rowId, [dose]);
   }
 
   const issues = new Map<string, DoseIssue[]>();
@@ -115,6 +133,55 @@ export interface TimelineInput {
   doses: readonly GivenDose[];
   graceDays: number;
   repeatGapDays: number;
+}
+
+/**
+ * True if the dose is open (not given, not overdue, not too late) on at least
+ * one day from `from` to `to`.
+ */
+export function dueInWindow(entry: TimelineEntry, from: string, to: string): boolean {
+  if (entry.status !== "DUE" && entry.status !== "NOT_YET_DUE") return false;
+  if (entry.dueOn === null || entry.overdueFrom === null) return false;
+  let lastDueDay = addDays(entry.overdueFrom, -1);
+  if (entry.lastDayOn !== null && entry.lastDayOn < lastDueDay) lastDueDay = entry.lastDayOn;
+  return entry.dueOn <= to && lastDueDay >= from;
+}
+
+export interface CatchUpStep {
+  rowId: string;
+  /** Earliest day it could be given. Null if it can no longer fit before its latest age. */
+  earliestOn: string | null;
+}
+
+/**
+ * For each dose still to be given, the earliest day it could be given if every
+ * earlier dose is also given as early as allowed, starting today. A suggestion
+ * for the doctor, not a prescription.
+ */
+export function catchUp(
+  input: Omit<TimelineInput, "graceDays">,
+): CatchUpStep[] {
+  const { dob, today, rules, doses, repeatGapDays } = input;
+  const { ordered, byRow, issues, done, previousOn } = assess(dob, rules, doses, repeatGapDays);
+  const planned = new Map<string, string>();
+  const steps: CatchUpStep[] = [];
+
+  for (const rule of ordered) {
+    if (!rule.active || done.has(rule.id)) continue;
+    const lastDayOn = rule.latestDays === null ? null : addDays(dob, rule.latestDays);
+    if (lastDayOn !== null && today > lastDayOn) continue; // already too late
+
+    let on = later(today, addDays(dob, rule.earliestDays));
+    const previous = (rule.requiresId && planned.get(rule.requiresId)) || previousOn(rule);
+    if (previous) on = later(on, addDays(previous, rule.minGapDays ?? 0));
+    const lastInvalid = (byRow.get(rule.id) ?? []).filter((d) => !isValidDose(issues.get(d.id)!)).at(-1);
+    if (lastInvalid) on = later(on, addDays(lastInvalid.givenOn, rule.minGapDays ?? repeatGapDays));
+
+    const fits = lastDayOn === null || on <= lastDayOn;
+    if (fits) planned.set(rule.id, on);
+    steps.push({ rowId: rule.id, earliestOn: fits ? on : null });
+  }
+  return steps;
 }
 
 /** Where each dose of the schedule stands for one child, ordered by age. */

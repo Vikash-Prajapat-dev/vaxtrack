@@ -9,6 +9,7 @@ import { childTimeline, type ChildTimeline } from "@/server/doses";
 import { stockList } from "@/server/stock";
 import { ChildForm } from "../child-form";
 import { DoseEntryActions, RecordDose, type RowOption } from "./dose-actions";
+import { Calls, CatchUp } from "./follow-up";
 
 const BADGE: Record<DoseStatus, string> = {
   DONE: "bg-primary text-primary-foreground",
@@ -92,7 +93,13 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
           )}
         </CardContent>
       </Card>
-      {data && <Timeline data={data} role={user.role} />}
+      {data && (
+        <>
+          <Timeline data={data} role={user.role} />
+          <CatchUp data={data} />
+          <Calls data={data} canCall={user.role === "DESK" || user.role === "NURSE"} />
+        </>
+      )}
     </>
   );
 }

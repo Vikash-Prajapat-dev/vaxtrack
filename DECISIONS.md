@@ -121,3 +121,26 @@ Both come from the schedule data, so changing them needs no code.
 | Reaction notes | Added in this phase, at `POST /api/doses/:id/adverse-events` | An MVP feature the build phases do not place; the spec lists no API for it |
 | Flags for the doctor | Reactions from the last 30 days on the home page; invalid doses on the child's page | A list of all invalid doses fits with the due lists in Phase 4 |
 | Consent wording | Version `2026-12-v1`, in `messages/*.json` | **Have it checked**, and the Hindi, before real use |
+
+## Phase 4 decisions
+
+| Topic | Decision | Why |
+| --- | --- | --- |
+| "Due this week" | Doses open on any day from today to six days ahead, not yet overdue; the dates can be changed | The spec does not define the window |
+| Overdue list | Every overdue dose today, whatever dates are chosen | An overdue child must not drop off because of a date filter |
+| One line per child | All of a child's doses together | A family gets one call |
+| Call list order | Follow-up date reached, then not called, then called, then waiting; longest overdue first | The spec gives no order. **Ask whether recent defaulters should come first** |
+| Waiting children | Stay on the list, at the end; left off the printed list | They have promised a date |
+| A call is settled | Once a dose is recorded on or after the day of the call | An old promise should not follow the child around |
+| "Will come" and "Refused" | Need a date and a reason respectively | The spec says "will come on date" and "refused (with reason)" |
+| "Moved away" | Marks the child as moved, off all lists; reversible on the child's page | Calling again is pointless |
+| "Refused" | The child stays on the list | A refusal can change; a doctor may want to follow up |
+| Who is never listed or called | Moved, deceased and opted-out children | |
+| Printed call list | First names, area, phone, vaccines, and a blank outcome column; at most 300 children | Section 8: first name and area only |
+| Catch-up | Earliest date per remaining dose from schedule gaps alone; shown when something is overdue | A suggestion only. **It knows nothing of live-vaccine spacing or age-specific catch-up rules** |
+
+**Speed, measured 2026-12-20:** section 10 asks for due lists under 1 second with
+5,000 children. **Not met yet:** the pages took 1.1 to 2.2 seconds (71,628 doses,
+production build, on a PC busy with other containers). To measure again on the
+clinic PC. If it is still slow, the next step is to keep the worked-out list for
+a short time.

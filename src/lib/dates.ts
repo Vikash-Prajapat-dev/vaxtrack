@@ -24,12 +24,37 @@ export function toDbDate(day: string): Date {
   return date;
 }
 
+// The due list does millions of these, and the same few thousand days recur, so
+// each conversion is worked out once. The caches are emptied if they ever grow
+// large.
+const numbers = new Map<string, number>();
+const names = new Map<number, string>();
+const CACHE_LIMIT = 100_000;
+
+/** Days since 1 January 1970. */
+function dayNumber(day: string): number {
+  let number = numbers.get(day);
+  if (number === undefined) {
+    number = toDbDate(day).getTime() / DAY_MS;
+    if (numbers.size >= CACHE_LIMIT) numbers.clear();
+    numbers.set(day, number);
+  }
+  return number;
+}
+
 export function addDays(day: string, days: number): string {
-  return new Date(toDbDate(day).getTime() + days * DAY_MS).toISOString().slice(0, 10);
+  const number = dayNumber(day) + days;
+  let name = names.get(number);
+  if (name === undefined) {
+    name = new Date(number * DAY_MS).toISOString().slice(0, 10);
+    if (names.size >= CACHE_LIMIT) names.clear();
+    names.set(number, name);
+  }
+  return name;
 }
 
 export function daysBetween(from: string, to: string): number {
-  return Math.round((toDbDate(to).getTime() - toDbDate(from).getTime()) / DAY_MS);
+  return dayNumber(to) - dayNumber(from);
 }
 
 /** "18 Dec 2026", in the language of the screen. */

@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { toDbDate, todayInKolkata } from "@/lib/dates";
 import {
   assessDoses,
+  catchUp,
   isValidDose,
   timeline,
   type DoseIssue,
@@ -22,13 +23,13 @@ type DoseInput = z.infer<typeof recordDoseSchema>;
 
 const isoDay = (date: Date) => date.toISOString().slice(0, 10);
 
-async function loadRows(db: Db) {
+export async function loadRows(db: Db) {
   return db.scheduleRow.findMany({ include: { vaccine: true } });
 }
 
-type Row = Awaited<ReturnType<typeof loadRows>>[number];
+export type Row = Awaited<ReturnType<typeof loadRows>>[number];
 
-const toRule = (row: Row): ScheduleRule => ({
+export const toRule = (row: Row): ScheduleRule => ({
   id: row.id,
   earliestDays: row.earliestDays,
   recommendedDays: row.recommendedDays,
@@ -144,11 +145,18 @@ export async function childTimeline(db: Db, childId: string, today: string = tod
       };
     });
 
+  // Offered only once something is late.
+  const late = entries.some((e) => e.status === "OVERDUE");
+  const plan = late
+    ? catchUp({ dob, today, rules, doses: current.map(toGiven), repeatGapDays: settings.repeatGapDays })
+    : [];
+
   return {
     child: { id: child.id, regNo: child.regNo, name: child.name, dob, status: child.status },
     today,
     entries,
     history,
+    catchUp: plan.map((step) => ({ ...step, row: rowInfo(rowById.get(step.rowId)!) })),
   };
 }
 

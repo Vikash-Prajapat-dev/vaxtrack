@@ -1,5 +1,6 @@
 // Zod schemas shared by the API routes.
 import { z } from "zod";
+import { CALL_OUTCOMES } from "./calls";
 import { clinicSettingsSchema } from "./settings";
 
 export const ROLES = ["ADMIN", "DOCTOR", "NURSE", "DESK"] as const;
@@ -135,6 +136,33 @@ export const correctDoseSchema = z.discriminatedUnion("cancel", [
   z.object({ cancel: z.literal(true), reason }),
   z.object({ cancel: z.literal(false), reason, ...doseFields }),
 ]);
+
+/** Empty strings from a query string or form count as "not given". */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((v) => (v === "" || v === null ? undefined : v), schema.optional());
+
+export const dueFilterSchema = z.object({
+  from: optional(calendarDate),
+  to: optional(calendarDate),
+  vaccine: optional(z.string().max(16)),
+  area: optional(z.string().max(100)),
+});
+
+export const callSchema = z
+  .object({
+    childId: z.string().min(1),
+    outcome: z.enum(CALL_OUTCOMES),
+    nextFollowUp: optional(calendarDate),
+    note: z.string().trim().max(500).nullish(),
+  })
+  .refine((c) => c.outcome !== "WILL_COME" || c.nextFollowUp !== undefined, {
+    path: ["nextFollowUp"],
+    message: "Enter the date they will come",
+  })
+  .refine((c) => c.outcome !== "REFUSED" || (c.note?.length ?? 0) >= 3, {
+    path: ["note"],
+    message: "Note the reason for refusing",
+  });
 
 export const adverseEventSchema = z.object({
   description: z.string().trim().min(3).max(1000),
