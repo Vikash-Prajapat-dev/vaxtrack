@@ -20,6 +20,9 @@ COPY --from=build /app/package.json /app/next.config.mjs /app/tsconfig.json ./
 COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/src ./src
 COPY --from=build /app/messages ./messages
+COPY --from=build /app/public ./public
 USER node
 EXPOSE 3011
-CMD ["sh", "-c", "npx prisma migrate deploy && exec npx next start -p 3011 -H 0.0.0.0"]
+# The seed only fills in what is missing, so it is safe on every start. A failed
+# seed is reported in the log and does not stop the app.
+CMD ["sh", "-c", "npx prisma migrate deploy && (npx prisma db seed || echo 'SEED FAILED') && exec npx next start -p 3011 -H 0.0.0.0"]

@@ -162,3 +162,19 @@ a short time.
 | Who may be anonymised | Opted out, or no registration, dose or call for `RETENTION_YEARS` | |
 | Backups | A separate small container; daily at 2 am or when the PC is next on; AES-256 with `BACKUP_PASSPHRASE`; 14 days | A clinic PC is often off at night |
 | Backup limits | Same disk as the database; no tamper check | **Copy `backups/` to a USB drive or another PC regularly** |
+
+## Phase 6 decisions
+
+| Topic | Decision | Why |
+| --- | --- | --- |
+| Zero-dose figure | The landing page gives the 2023 figure with its year and says estimates are revised | Later estimates appear to be lower. **Check the latest before publishing** |
+| Demo sign-ins | Four published accounts, one per role; no lockout; password and user changes switched off | One visitor must not shut out the others |
+| Demo reset | Nightly, at `GET /api/demo/reset`, guarded by `CRON_SECRET` instead of a role | No one is signed in. With `/api/health`, the only routes without a role check |
+| Protecting real data | Demo seed and reset refuse any database that was not empty when first made a demo | `DEMO_MODE` set by mistake must not wipe a register |
+| Seed on start | The container runs the seed at each start | The landing page promises three commands |
+| Offline | Only scripts, styles, fonts and icons are kept on the device; offline shows a notice | Children's records must not sit in a browser cache. **So the app does not work without the server** |
+| Installable | Only over HTTPS or localhost | A browser rule |
+| Fonts | Inter and Noto Sans Devanagari downloaded at build time and served by the app | Hindi looks the same on every device; still no internet needed to run |
+| Vaccine names | Stay in English on Hindi screens | They are schedule data. **Say if you want Hindi names** |
+| Landing page links | GitHub link and demo button appear once `REPO_URL` and `DEMO_URL` are set | Neither exists yet. The contact line is a placeholder; no email |
+| Hindi | Written by the assistant | **Have a fluent reader check all of `messages/hi.json`** |

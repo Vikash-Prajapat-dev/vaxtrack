@@ -1,4 +1,5 @@
 import type { PrismaClient, Role } from "@prisma/client";
+import { isDemo } from "@/lib/demo";
 import { normalisePhone } from "@/lib/validation";
 import { audit } from "./audit";
 import { hashPassword, verifyPassword } from "./password";
@@ -58,13 +59,15 @@ export async function verifyLogin(
   // Counted before the password check so that parallel guesses cannot all
   // slip in under the limit.
   const attempt = await countAttempt(db, user.id);
-  if (attempt > MAX_FAILED_LOGINS) {
+  // The demo's passwords are public, and a lock would shut out every visitor.
+  const lockable = !isDemo();
+  if (lockable && attempt > MAX_FAILED_LOGINS) {
     await lockAccount(db, user.id, now);
     return { ok: false, reason: "locked" };
   }
 
   if (!(await verifyPassword(password, user.passwordHash))) {
-    const lock = attempt >= MAX_FAILED_LOGINS;
+    const lock = lockable && attempt >= MAX_FAILED_LOGINS;
     if (lock) await lockAccount(db, user.id, now);
     await audit(db, {
       actorUserId: user.id,

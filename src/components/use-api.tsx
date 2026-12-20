@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { VALIDATION_KEYS } from "@/lib/validation-messages";
 
 /** Sends JSON to the API, shows the error, and reloads server data on success. */
 export function useApi() {
@@ -11,6 +12,20 @@ export function useApi() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const detail = useTranslations("validation");
+
+  /** The error in the screen's language, with any details the server gave. */
+  function explain(code: string, message: string): string {
+    if (code === "VALIDATION") {
+      const lines = message.split("\n").map((line) => {
+        const known = Object.keys(VALIDATION_KEYS).find((m) => line === m || line.endsWith(`: ${m}`));
+        return known ? detail(VALIDATION_KEYS[known]!) : line;
+      });
+      return [t("VALIDATION"), ...lines].join("\n");
+    }
+    if (code === "INVALID_SCHEDULE") return `${t(code)}\n${message}`;
+    return t.has(code) ? t(code) : message;
+  }
 
   async function send<T>(url: string, method: "POST" | "PATCH", body: unknown): Promise<T | null> {
     setBusy(true);
@@ -29,7 +44,7 @@ export function useApi() {
       const data = await response.json();
       if (!response.ok) {
         const { code, message } = data.error;
-        setError(t.has(code) ? t(code) : message);
+        setError(explain(code, message));
         return null;
       }
       setSaved(true);

@@ -1,7 +1,7 @@
 # VaxTrack
 
 Free, open-source child immunisation register and due list for clinics and small
-hospitals. **Under construction: Phase 5 of 7.** Full specification in
+hospitals. **Under construction: Phase 6 of 7.** Full specification in
 [Spec.md](Spec.md).
 
 > Verify the vaccine schedule against the current official one before clinical
@@ -15,10 +15,9 @@ Needs Docker Desktop.
 cp .env.example .env   # set POSTGRES_PASSWORD (in both places), AUTH_SECRET,
                        # ADMIN_PHONE, ADMIN_PASSWORD and BACKUP_PASSPHRASE
 docker compose up -d --build
-docker compose exec app npx prisma db seed
 ```
 
-Open <http://localhost:3011> and sign in with the admin phone and password. Then
+Open <http://localhost:3011>, choose **Sign in**, and sign in with the admin phone and password. Then
 change the password under your name, and add staff under **Users**.
 
 To add 80 invented children for trying it out:
@@ -26,6 +25,30 @@ To add 80 invented children for trying it out:
 ```sh
 docker compose exec -e SEED_DEMO_DATA=true app npx prisma db seed
 ```
+
+The first start creates the clinic, the schedule and the admin from `.env`. If
+sign-in fails, look for `SEED FAILED` in `docker compose logs app`.
+
+## Install on a phone or PC
+
+The app can be installed from the browser menu. Browsers allow this only over
+HTTPS or on `localhost`, so on a plain `http://` clinic network address it works
+in the browser but cannot be installed. No records are stored on the device.
+
+## Public demo
+
+For a copy with invented data only, never for a clinic. It needs an **empty**
+database.
+
+1. Set `DATABASE_URL`, `AUTH_SECRET`, `DEMO_MODE=true` and a random
+   `CRON_SECRET` on the host (for example Vercel with a Neon database).
+2. Once, from your computer, against that database:
+   `npx prisma migrate deploy` then `DEMO_MODE=true npx prisma db seed`.
+3. Deploy. [vercel.json](vercel.json) resets the data every night at 2 am India
+   time.
+
+The demo publishes its own sign-ins and blocks password and user changes. The
+reset refuses to touch a database that was not set up as a demo.
 
 ## Who can do what
 

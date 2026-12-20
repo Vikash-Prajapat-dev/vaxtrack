@@ -34,6 +34,9 @@ services:
       ADMIN_PHONE: ${ADMIN_PHONE:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       DEMO_MODE: ${DEMO_MODE:-false}
+      # For the landing page at /.
+      REPO_URL: ${REPO_URL:-}
+      DEMO_URL: ${DEMO_URL:-}
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
       RETENTION_YEARS: ${RETENTION_YEARS:-10}
     ports:

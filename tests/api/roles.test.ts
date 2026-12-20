@@ -44,7 +44,8 @@ const ROUTES: { route: string; method: keyof Module; roles: readonly Role[] }[] 
   { route: "admin/retention", method: "POST", roles: ["ADMIN"] },
   { route: "children/[id]/export", method: "GET", roles: ["ADMIN", "DOCTOR"] },
 ];
-const PUBLIC = ["auth/[...nextauth]", "health"];
+// demo/reset is guarded by a secret and tested in demo.test.ts.
+const PUBLIC = ["auth/[...nextauth]", "health", "demo/reset"];
 
 // A glob, because a plain dynamic import cannot reach nested route folders.
 const MODULES = import.meta.glob<Module>("../../src/app/api/**/route.ts");

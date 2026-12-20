@@ -27,8 +27,8 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-ring: var(--ring);
-  /* System fonts only: the clinic may have no internet. */
-  --font-sans: Inter, "Noto Sans Devanagari", system-ui, sans-serif;
+  /* Set by next/font in the root layout; the app serves the files itself. */
+  --font-sans: var(--font-inter), var(--font-devanagari), system-ui, sans-serif;
 }
 
 @layer components {
