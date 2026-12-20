@@ -1,4 +1,3 @@
-# The nightly backup service is added in Phase 5.
 name: vaxtrack
 
 services:
@@ -45,6 +44,23 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+
+  # One encrypted backup a day into ./backups, kept 14 days.
+  backup:
+    build: ./backup
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: vaxtrack
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: vaxtrack
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
+    volumes:
+      - ./backups:/backups
 
 volumes:
   db-data:

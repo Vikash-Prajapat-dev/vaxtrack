@@ -5,8 +5,9 @@ export const locales = ["en", "hi"] as const;
 export type Locale = (typeof locales)[number];
 
 // The language is a cookie rather than a URL prefix.
-export default getRequestConfig(async () => {
-  const requested = (await cookies()).get("vaxtrack_locale")?.value;
+// A page that prints in a chosen language passes `locale` to getTranslations.
+export default getRequestConfig(async ({ locale: asked }) => {
+  const requested = asked ?? (await cookies()).get("vaxtrack_locale")?.value;
   const locale: Locale = locales.find((l) => l === requested) ?? "en";
 
   return {

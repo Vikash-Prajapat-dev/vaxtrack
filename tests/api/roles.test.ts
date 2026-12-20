@@ -36,6 +36,13 @@ const ROUTES: { route: string; method: keyof Module; roles: readonly Role[] }[] 
   { route: "doses/[id]/adverse-events", method: "POST", roles: ["NURSE", "DOCTOR"] },
   { route: "due", method: "GET", roles: ["NURSE", "DESK", "DOCTOR"] },
   { route: "calls", method: "POST", roles: ["DESK", "NURSE"] },
+  { route: "batches/[id]/wastage", method: "POST", roles: ["NURSE", "ADMIN"] },
+  { route: "reports/[kind]", method: "GET", roles: ["DOCTOR", "ADMIN"] },
+  { route: "export/doses.csv", method: "GET", roles: ["DOCTOR", "ADMIN"] },
+  { route: "admin/audit", method: "GET", roles: ["ADMIN"] },
+  { route: "admin/retention", method: "GET", roles: ["ADMIN"] },
+  { route: "admin/retention", method: "POST", roles: ["ADMIN"] },
+  { route: "children/[id]/export", method: "GET", roles: ["ADMIN", "DOCTOR"] },
 ];
 const PUBLIC = ["auth/[...nextauth]", "health"];
 

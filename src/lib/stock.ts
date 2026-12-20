@@ -9,6 +9,8 @@ export interface BatchStock {
   used: number;
 }
 
+export const WASTE_REASONS = ["OPEN_VIAL", "EXPIRED", "COLD_CHAIN", "BROKEN", "OTHER"] as const;
+
 export type ExpiryState = "expired" | "near" | "ok";
 
 export function remaining(batch: BatchStock): number {

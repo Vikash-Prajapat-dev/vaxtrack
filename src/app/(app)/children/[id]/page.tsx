@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ageOf, formatDay, todayInKolkata } from "@/lib/dates";
@@ -35,7 +36,7 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
   const today = todayInKolkata();
   const dob = child.dob.toISOString().slice(0, 10);
   const { unit, count } = ageOf(dob, today);
-  const canEdit = child.status !== "OPTED_OUT" || user.role === "ADMIN";
+  const canEdit = !child.anonymised && (child.status !== "OPTED_OUT" || user.role === "ADMIN");
 
   const details: [string, string][] = [
     [t("dob"), `${formatDay(dob, locale)} (${age(unit, { count })})`],
@@ -54,6 +55,18 @@ export default async function ChildPage({ params }: { params: Promise<{ id: stri
         <p className="text-muted-foreground text-sm">
           {child.regNo}
           {child.status !== "ACTIVE" && ` · ${t(child.status)}`}
+        </p>
+        <p className="flex gap-4 pt-2 text-sm">
+          {data && !child.anonymised && (
+            <Link className="text-primary underline" href={`/children/${child.id}/card`}>
+              {t("card")}
+            </Link>
+          )}
+          {(user.role === "ADMIN" || user.role === "DOCTOR") && (
+            <a className="text-primary underline" href={`/api/children/${child.id}/export`}>
+              {t("download")}
+            </a>
+          )}
         </p>
       </div>
       <Card>

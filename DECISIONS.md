@@ -144,3 +144,21 @@ Both come from the schedule data, so changing them needs no code.
 production build, on a PC busy with other containers). To measure again on the
 clinic PC. If it is still slow, the next step is to keep the worked-out list for
 a short time.
+
+## Phase 5 decisions
+
+| Topic | Decision | Why |
+| --- | --- | --- |
+| Coverage | Per scheduled dose, among active children past the recommended age plus grace days, counting valid doses only | "Coverage of children registered" is not defined further. **Ask whether moved children should count** |
+| Dropout | First dose to last dose of each course, among children old enough for the last | Courses come from the schedule's "requires" links, so no vaccine is named in code |
+| Defaulters | Active children with at least one overdue dose today | |
+| Wastage rate | Wasted out of used plus wasted | Doses still in stock are neither |
+| Wasted vaccine | Logged with a reason; cannot be more than the batch has left; no edit | A wrong entry has no correction screen yet. **Ask if one is needed** |
+| Session sheet | Doses due on the date, plus children who said they would come then; full names | For use inside the clinic, unlike the call list |
+| Card | A5; English or Hindi chosen on the page; valid doses only | Invalid doses stay on the child's record |
+| Admin and report data | Admin can use reports, `doses.csv` and a child's download, which contain names and doses | Section 7 gives reports to ADMIN, though Phase 3 hides the record screen from admins. **Confirm** |
+| Delete requests | Met by anonymising: name, guardian, phone, area, ABHA, birth weight and call notes removed, birth date moved to the 1st of the month | Records are never deleted. **Check this satisfies your legal adviser** |
+| What anonymising leaves | Dose and reaction notes, and old values of a changed birth date in the audit log | Dose rows cannot be updated. Staff should not type names in notes |
+| Who may be anonymised | Opted out, or no registration, dose or call for `RETENTION_YEARS` | |
+| Backups | A separate small container; daily at 2 am or when the PC is next on; AES-256 with `BACKUP_PASSPHRASE`; 14 days | A clinic PC is often off at night |
+| Backup limits | Same disk as the database; no tamper check | **Copy `backups/` to a USB drive or another PC regularly** |

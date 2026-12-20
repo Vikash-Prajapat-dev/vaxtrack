@@ -11,11 +11,15 @@ const LINKS: { href: string; key: string; roles: readonly Role[] }[] = [
   { href: "/dashboard", key: "dashboard", roles: ROLES },
   { href: "/due", key: "due", roles: ["NURSE", "DESK", "DOCTOR"] },
   { href: "/children", key: "children", roles: ROLES },
+  { href: "/session", key: "session", roles: ["NURSE", "DESK", "DOCTOR"] },
   { href: "/stock", key: "stock", roles: ["NURSE", "ADMIN"] },
+  { href: "/reports", key: "reports", roles: ["DOCTOR", "ADMIN"] },
   { href: "/admin/schedule", key: "schedule", roles: ["ADMIN", "DOCTOR"] },
   { href: "/admin/vaccines", key: "vaccines", roles: ["ADMIN"] },
   { href: "/admin/users", key: "users", roles: ["ADMIN"] },
   { href: "/admin/clinic", key: "clinic", roles: ["ADMIN"] },
+  { href: "/admin/audit", key: "audit", roles: ["ADMIN"] },
+  { href: "/admin/retention", key: "privacy", roles: ["ADMIN"] },
 ];
 
 async function logout() {

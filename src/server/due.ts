@@ -66,10 +66,50 @@ function callOrder(a: DueChild, b: DueChild): number {
   );
 }
 
+/**
+ * Who is expected on a day: doses due that day, plus children who said they
+ * would come then, whatever they are late for.
+ */
+export async function sessionList(db: PrismaClient, date: string): Promise<DueChild[]> {
+  const list = await dueList(db, { from: date, to: date }, date);
+  const expected = new Map<string, DueChild>();
+  const promised = [...list.overdue, ...list.due].filter(
+    (c) => c.lastCall?.outcome === "WILL_COME" && c.lastCall.nextFollowUp === date,
+  );
+  for (const child of [...list.due, ...promised]) {
+    const seen = expected.get(child.childId);
+    if (!seen) expected.set(child.childId, { ...child, doses: [...child.doses] });
+    else seen.doses.push(...child.doses.filter((d) => !seen.doses.some((s) => s.rowId === d.rowId)));
+  }
+  return [...expected.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** The doses that count so far, for every active child. */
+export async function standingDoses(db: PrismaClient): Promise<Map<string, GivenDose[]>> {
+  // One row per child, "rowId date,rowId date": far quicker to read than one row
+  // per dose.
+  const rows = await db.$queryRaw<{ child_id: string; given: string }[]>`
+    SELECT d.child_id,
+      string_agg(d.schedule_row_id || ' ' || d.given_on::text, ',') AS given
+    FROM dose d JOIN child c ON c.id = d.child_id
+    WHERE c.status = 'ACTIVE' AND NOT d.cancelled
+      AND NOT EXISTS (SELECT 1 FROM dose x WHERE x.corrects_dose_id = d.id)
+    GROUP BY d.child_id`;
+  return new Map(
+    rows.map((d) => [
+      d.child_id,
+      d.given.split(",").map((entry, index) => {
+        const [rowId, givenOn] = entry.split(" ") as [string, string];
+        return { id: String(index), rowId, givenOn };
+      }),
+    ]),
+  );
+}
+
 export async function dueList(db: PrismaClient, filter: DueFilter, today: string = todayInKolkata()) {
   const { from, to } = window(filter, today);
   // Plain SQL for doses and calls: a clinic has many of both.
-  const [clinic, rows, children, doses, calls] = await Promise.all([
+  const [clinic, rows, children, dosesByChild, calls] = await Promise.all([
     db.clinic.findFirst(),
     loadRows(db),
     db.child.findMany({
@@ -84,15 +124,7 @@ export async function dueList(db: PrismaClient, filter: DueFilter, today: string
         area: true,
       },
     }),
-    // One row per child, "rowId date,rowId date": far quicker to read than one
-    // row per dose.
-    db.$queryRaw<{ child_id: string; given: string }[]>`
-      SELECT d.child_id,
-        string_agg(d.schedule_row_id || ' ' || d.given_on::text, ',') AS given
-      FROM dose d JOIN child c ON c.id = d.child_id
-      WHERE c.status = 'ACTIVE' AND NOT d.cancelled
-        AND NOT EXISTS (SELECT 1 FROM dose x WHERE x.corrects_dose_id = d.id)
-      GROUP BY d.child_id`,
+    standingDoses(db),
     db.$queryRaw<
       {
         child_id: string;
@@ -110,15 +142,6 @@ export async function dueList(db: PrismaClient, filter: DueFilter, today: string
   const settings = readSettings(clinic?.settings);
   const rules = rows.map(toRule);
   const rowById = new Map<string, Row>(rows.map((r) => [r.id, r]));
-  const dosesByChild = new Map<string, GivenDose[]>(
-    doses.map((d) => [
-      d.child_id,
-      d.given.split(",").map((entry, index) => {
-        const [rowId, givenOn] = entry.split(" ") as [string, string];
-        return { id: String(index), rowId, givenOn };
-      }),
-    ]),
-  );
   const callByChild = new Map(calls.map((c) => [c.child_id, c]));
 
   const overdue: DueChild[] = [];

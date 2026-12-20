@@ -127,6 +127,10 @@ export async function updateChild(
       if (child.status === "OPTED_OUT" && actor.role !== "ADMIN") {
         throw new ApiError(403, "FORBIDDEN", "Only an admin can change an opted-out record");
       }
+      // Or the details just removed could be typed back in.
+      if (child.anonymised) {
+        throw new ApiError(409, "ANONYMISED", "This record has been anonymised");
+      }
       const dobChanged = dob !== undefined && dob !== isoDay(child.dob);
       if (dobChanged) {
         const earlier = await tx.dose.findFirst({

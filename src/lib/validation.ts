@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { CALL_OUTCOMES } from "./calls";
 import { clinicSettingsSchema } from "./settings";
+import { WASTE_REASONS } from "./stock";
 
 export const ROLES = ["ADMIN", "DOCTOR", "NURSE", "DESK"] as const;
 
@@ -73,6 +74,22 @@ export const createBatchSchema = z.object({
   batchNo: z.string().trim().min(1).max(50),
   expiry: calendarDate,
   qtyReceived: z.number().int().min(1).max(100_000),
+});
+
+export const wastageSchema = z
+  .object({
+    qty: z.number().int().min(1).max(100_000),
+    reason: z.enum(WASTE_REASONS),
+    note: z.string().trim().max(500).nullish(),
+  })
+  .refine((w) => w.reason !== "OTHER" || (w.note?.length ?? 0) >= 3, {
+    path: ["note"],
+    message: "Say what happened",
+  });
+
+export const anonymiseSchema = z.object({
+  childId: z.string().min(1),
+  confirmRegNo: z.string().min(1).max(30),
 });
 
 export const importScheduleSchema = z.discriminatedUnion("source", [

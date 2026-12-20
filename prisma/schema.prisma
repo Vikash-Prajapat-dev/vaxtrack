@@ -68,8 +68,26 @@ model User {
   adverseEvents AdverseEvent[]
   calls         CallLog[]
   auditEntries  AuditLog[]
+  wastage       Wastage[]
 
   @@map("user")
+}
+
+/// One entry per lot of doses thrown away. Batch.qtyWasted is their total.
+model Wastage {
+  id           String   @id @default(cuid())
+  batchId      String   @map("batch_id")
+  qty          Int
+  reason       String
+  note         String?
+  recordedById String   @map("recorded_by")
+  at           DateTime @default(now())
+
+  batch      Batch @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  recordedBy User  @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@index([at])
+  @@map("wastage")
 }
 
 model Child {
@@ -173,8 +191,9 @@ model Batch {
   qtyWasted   Int      @default(0) @map("qty_wasted")
   createdAt   DateTime @default(now()) @map("created_at")
 
-  vaccine Vaccine @relation(fields: [vaccineId], references: [id], onDelete: Restrict)
+  vaccine Vaccine   @relation(fields: [vaccineId], references: [id], onDelete: Restrict)
   doses   Dose[]
+  wastage Wastage[]
 
   @@unique([vaccineId, batchNo])
   @@map("batch")

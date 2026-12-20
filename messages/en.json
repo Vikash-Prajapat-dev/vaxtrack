@@ -41,7 +41,11 @@
     "clinic": "Clinic",
     "logout": "Sign out",
     "children": "Children",
-    "due": "Due list"
+    "due": "Due list",
+    "session": "Session sheet",
+    "reports": "Reports",
+    "audit": "Audit log",
+    "privacy": "Privacy"
   },
   "dashboard": {
     "title": "Home",
@@ -77,7 +81,19 @@
     "empty": "No batches yet.",
     "add": "Add batch",
     "choose": "Choose a vaccine",
-    "trackingOff": "Stock tracking is off in the clinic settings."
+    "trackingOff": "Stock tracking is off in the clinic settings.",
+    "waste": "Record wasted vaccine",
+    "wasteQty": "Doses wasted",
+    "wasteReason": "Reason",
+    "wasteNote": "Note",
+    "recordWaste": "Record wastage",
+    "chooseBatch": "Choose a batch",
+    "chooseReason": "Choose a reason",
+    "OPEN_VIAL": "Left in an opened vial",
+    "EXPIRED": "Expired",
+    "COLD_CHAIN": "Cold chain failure",
+    "BROKEN": "Broken or spoiled",
+    "OTHER": "Other"
   },
   "account": {
     "title": "My account",
@@ -167,7 +183,11 @@
     "WRONG_BATCH": "That batch is not of this vaccine.",
     "DOSE_SWITCHED_OFF": "This dose is switched off in the schedule.",
     "BAD_RANGE": "Choose an end date within a year after the start date.",
-    "DATE_IN_PAST": "The follow-up date is in the past."
+    "DATE_IN_PAST": "The follow-up date is in the past.",
+    "NOT_ENOUGH_STOCK": "That is more than the batch has left.",
+    "ANONYMISED": "This record has been anonymised and cannot be changed.",
+    "NOT_ELIGIBLE": "This record cannot be anonymised yet.",
+    "CONFIRM_MISMATCH": "Type the registration number exactly."
   },
   "children": {
     "title": "Children",
@@ -198,7 +218,9 @@
     "MOVED": "Moved away",
     "DECEASED": "Deceased",
     "OPTED_OUT": "Opted out",
-    "statusNote": "Records are never deleted. Opted out hides the child from lists."
+    "statusNote": "Records are never deleted. Opted out hides the child from lists.",
+    "card": "Vaccination card",
+    "download": "Download this record"
   },
   "age": {
     "days": "{count, plural, one {# day} other {# days}}",
@@ -317,5 +339,85 @@
     "earliest": "Earliest date",
     "today": "Today",
     "cannot": "Cannot be completed before the latest age"
+  },
+  "card": {
+    "title": "Vaccination card",
+    "name": "Child",
+    "regNo": "Reg. number",
+    "dob": "Date of birth",
+    "sex": "Sex",
+    "MALE": "Boy",
+    "FEMALE": "Girl",
+    "OTHER": "Other",
+    "guardian": "Parent or guardian",
+    "phone": "Phone",
+    "vaccine": "Vaccine",
+    "due": "Due",
+    "given": "Given on",
+    "batch": "Batch",
+    "signature": "Signature",
+    "dose": "{vaccine}, dose {number}",
+    "after": "After {dose}",
+    "missed": "Too late",
+    "note": "Keep this card and bring it to every visit. Due dates may change: ask the clinic.",
+    "print": "Print",
+    "back": "Back to the record"
+  },
+  "session": {
+    "title": "Session sheet",
+    "date": "Session date",
+    "vaccines": "Vaccines",
+    "came": "Came",
+    "expected": "{count, plural, one {# child expected} other {# children expected}}",
+    "privacy": "Contains personal details of children: keep it safe and destroy it after use."
+  },
+  "reports": {
+    "title": "Reports",
+    "csv": "Download as CSV",
+    "allDoses": "Download every recorded dose (CSV)",
+    "defaulters": "children with an overdue dose",
+    "months": "Doses given each month",
+    "month": "Month",
+    "givenHere": "Given here",
+    "givenElsewhere": "Copied from family cards",
+    "coverage": "Coverage",
+    "dose": "Dose",
+    "eligible": "Old enough",
+    "covered": "Had it",
+    "coverageNote": "Of {count} active children, those past the due age and grace days who have had a valid dose.",
+    "dropout": "Dropout",
+    "dropoutNote": "Children old enough for the last dose of a course who had the first one but not the last.",
+    "course": "Course",
+    "courseName": "{vaccine}, dose {first} to dose {last}",
+    "started": "Had the first",
+    "finished": "Had the last",
+    "dropoutPercent": "Dropout %",
+    "wastage": "Wastage",
+    "wastageNote": "All batches. The percentage is wasted out of used plus wasted."
+  },
+  "audit": {
+    "title": "Audit log",
+    "when": "When",
+    "who": "Who",
+    "action": "Action",
+    "record": "Record",
+    "details": "Details",
+    "newer": "Newer",
+    "older": "Older",
+    "pageOf": "Page {page} of {pages}"
+  },
+  "privacy": {
+    "title": "Privacy and retention",
+    "explain": "Listed here: opted-out records, and records with no visit or call for {years} years. Anonymising removes the child's name, the family's details and the exact date of birth. The vaccination history stays.",
+    "warning": "Anonymising cannot be undone. Older backups still hold the details until they are deleted after 14 days. Text typed into dose notes and reaction notes is not removed.",
+    "empty": "No records to review.",
+    "child": "Child",
+    "why": "Why listed",
+    "lastActivity": "Last activity",
+    "confirm": "Type the registration number to confirm",
+    "typeRegNo": "Type {regNo} to confirm",
+    "anonymise": "Anonymise",
+    "OPTED_OUT": "Opted out",
+    "OLD": "Past the retention period"
   }
 }
