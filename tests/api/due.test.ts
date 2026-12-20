@@ -130,6 +130,38 @@ describe("due and overdue lists", () => {
     expect(dosesOf(repeats, "Early")).toEqual(["Rotavirus Vaccine 1"]);
     expect(dosesOf(overdue, "Early")).not.toContain("Pentavalent 1");
   });
+
+  // The server remembers each child's dates between loads.
+  it("picks up a new dose, birth date, schedule or setting on the next load", async () => {
+    const child = await addChild("Changing", 100);
+    const penta = await db.scheduleRow.findFirstOrThrow({
+      where: { doseNo: 1, vaccine: { code: "PENTA" } },
+    });
+    const overdue = async () => dosesOf((await list()).overdue, "Changing");
+    expect(await overdue()).toContain("Pentavalent 1");
+
+    await db.dose.create({
+      data: {
+        childId: child.id,
+        scheduleRowId: penta.id,
+        givenOn: toDbDate(ago(50)),
+        site: "Left thigh",
+        givenById: users.NURSE.id,
+      },
+    });
+    expect(await overdue()).not.toContain("Pentavalent 1");
+    expect(await overdue()).toContain("Rotavirus Vaccine 1");
+
+    await db.clinic.updateMany({ data: { settings: { graceDays: 90 } } });
+    expect(await overdue()).not.toContain("Rotavirus Vaccine 1");
+
+    await db.clinic.updateMany({ data: { settings: {} } });
+    await db.scheduleRow.updateMany({ where: { vaccine: { code: "ROTA" } }, data: { latestDays: 90 } });
+    expect(await overdue()).not.toContain("Rotavirus Vaccine 1");
+
+    await db.child.update({ where: { id: child.id }, data: { dob: toDbDate(today) } });
+    expect(await overdue()).toEqual([]);
+  });
 });
 
 describe("catch-up dates", () => {

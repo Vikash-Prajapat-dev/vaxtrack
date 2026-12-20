@@ -24,12 +24,8 @@ export default async function DuePage({ searchParams }: { searchParams: Promise<
       where: { scheduleRows: { some: { active: true } } },
       orderBy: { name: "asc" },
     }),
-    db.child.findMany({
-      where: { status: "ACTIVE" },
-      distinct: ["area"],
-      select: { area: true },
-      orderBy: { area: "asc" },
-    }),
+    // groupBy, not distinct: distinct fetches every child and drops repeats here.
+    db.child.groupBy({ by: ["area"], where: { status: "ACTIVE" }, orderBy: { area: "asc" } }),
   ]);
   const { data, list, error, filterQuery } = loaded;
   const day = (value: string) => formatDay(value, locale);

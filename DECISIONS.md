@@ -139,11 +139,20 @@ Both come from the schedule data, so changing them needs no code.
 | Printed call list | First names, area, phone, vaccines, and a blank outcome column; at most 300 children | Section 8: first name and area only |
 | Catch-up | Earliest date per remaining dose from schedule gaps alone; shown when something is overdue | A suggestion only. **It knows nothing of live-vaccine spacing or age-specific catch-up rules** |
 
-**Speed, measured 2026-12-20:** section 10 asks for due lists under 1 second with
-5,000 children. **Not met yet:** the pages took 1.1 to 2.2 seconds (71,628 doses,
-production build, on a PC busy with other containers). To measure again on the
-clinic PC. If it is still slow, the next step is to keep the worked-out list for
-a short time.
+**Speed (2026-12-20):** section 10 asks for due lists under 1 second with 5,000
+children. **Now met in testing:** with 71,628 doses, production build, both list
+tabs took 0.3 to 0.5 seconds (median) and the first load after a dose was added
+0.4 to 0.7 seconds. This PC was running other projects, and slower figures of up
+to 1.5 seconds appeared when its processor was nearly full or the app had just
+started. Measure again on the clinic PC. How:
+
+- The dose query hashes corrections once (about 3 times quicker).
+- The app keeps the doses it last read until a dose is added. Safe because the
+  database refuses to change or delete a dose.
+- It remembers each child's dates until the day, schedule, settings, birth date
+  or doses differ.
+
+The cost is memory: the app used up to 670 MB during the test.
 
 ## Phase 5 decisions
 
