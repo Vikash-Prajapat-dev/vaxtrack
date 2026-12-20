@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Types, unit, API and end-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          # A throwaway database that exists only for this run.
+          POSTGRES_USER: vaxtrack
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: vaxtrack
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vaxtrack" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://vaxtrack:ci-only-password@localhost:5432/vaxtrack
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:api
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  install:
+    name: Clean Docker install, backup and restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Make a .env with random secrets
+        run: |
+          secret() { openssl rand -hex 24; }
+          cat > .env <<EOF
+          POSTGRES_PASSWORD=$(secret)
+          AUTH_SECRET=$(secret)
+          ADMIN_PHONE=9000000000
+          ADMIN_PASSWORD=$(secret)
+          BACKUP_PASSPHRASE=$(secret)
+          SEED_DEMO_DATA=true
+          EOF
+      - run: docker compose up -d --build --wait --wait-timeout 300
+      - name: The app answers and is seeded
+        run: |
+          curl -fsS http://localhost:3011/api/health
+          curl -fsS http://localhost:3011/login > /dev/null
+          children=$(docker compose exec -T db psql -U vaxtrack -tAc 'SELECT count(*) FROM child')
+          test "$children" -eq 80
+      - name: A backup can be taken and restored
+        run: |
+          docker compose exec -T backup backup.sh now
+          docker compose exec -T backup sh -c 'restore.sh "$(ls /backups/*.dump.enc | tail -1)" vaxtrack_restored'
+          children=$(docker compose exec -T db psql -U vaxtrack -d vaxtrack_restored -tAc 'SELECT count(*) FROM child')
+          test "$children" -eq 80
+      - name: Logs
+        if: failure()
+        run: docker compose logs --no-color

@@ -27,6 +27,8 @@ export async function recordCall(
       data: {
         childId: child.id,
         calledById: actor.id,
+        // The app's clock, which also decides "today" for the call list.
+        at: new Date(),
         outcome: input.outcome,
         nextFollowUp: input.nextFollowUp ? toDbDate(input.nextFollowUp) : null,
         note: input.note || null,

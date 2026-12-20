@@ -16,7 +16,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "test:api": "vitest run --config vitest.api.config.ts",
-    "test:all": "npm test && npm run test:api"
+    "test:all": "npm test && npm run test:api",
+    "test:e2e": "playwright test"
   },
   "prisma": {
     "seed": "tsx prisma/seed/seed.ts"
@@ -36,6 +37,7 @@
     "zod": "^4"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22",
     "@types/react": "^19",

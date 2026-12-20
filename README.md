@@ -1,8 +1,13 @@
 # VaxTrack
 
 Free, open-source child immunisation register and due list for clinics and small
-hospitals. **Under construction: Phase 6 of 7.** Full specification in
-[Spec.md](Spec.md).
+hospitals, in English and Hindi. It registers children, works out which vaccine
+is due when, lists who to call, tracks vaccine stock, prints the vaccination
+card and reports coverage and dropout. It does not connect to U-WIN.
+
+- **Setting up a clinic?** Follow the [admin guide](ADMIN_GUIDE.md).
+- Full specification: [Spec.md](Spec.md). Choices made: [DECISIONS.md](DECISIONS.md).
+- **Not yet used in a clinic.** A doctor must check the schedule first.
 
 > Verify the vaccine schedule against the current official one before clinical
 > use. See [DECISIONS.md](DECISIONS.md).
@@ -110,7 +115,18 @@ npm run dev                   # http://localhost:3011
 npm test                      # unit tests
 npm run test:api              # needs the database; uses vaxtrack_test
 npm run typecheck
+npm run test:e2e              # browser test, see below
 ```
+
+The browser test registers a newborn, records the birth doses, moves the app's
+date 50 days on, records the call and the doses, and prints the card. It builds
+the app, runs it on port 3099 and empties its own database,
+`vaxtrack_e2e_test`. Before the first run, `npx playwright install chromium`;
+or use a browser already installed with `PW_CHANNEL=msedge` (or `chrome`). It
+overwrites `.next`, so stop `npm run dev` first.
+
+[CI](.github/workflows/ci.yml) runs all of these on every push, and also installs
+with Docker from nothing, takes a backup and restores it.
 
 ## Licence
 

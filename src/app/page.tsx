@@ -157,7 +157,7 @@ export default async function LandingPage() {
           <p className="mt-3">{t("installThen")}</p>
           {repo && (
             <p className="mt-2">
-              <a className="text-primary underline" href={`${repo}#readme`}>
+              <a className="text-primary underline" href={`${repo}/blob/main/ADMIN_GUIDE.md`}>
                 {t("guide")}
               </a>
             </p>
