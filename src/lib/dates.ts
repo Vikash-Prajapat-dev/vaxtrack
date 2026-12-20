@@ -31,3 +31,20 @@ export function addDays(day: string, days: number): string {
 export function daysBetween(from: string, to: string): number {
   return Math.round((toDbDate(to).getTime() - toDbDate(from).getTime()) / DAY_MS);
 }
+
+/** "18 Dec 2026", in the language of the screen. */
+export function formatDay(day: string, locale: string): string {
+  return new Intl.DateTimeFormat(`${locale}-IN`, { dateStyle: "medium", timeZone: "UTC" }).format(
+    toDbDate(day),
+  );
+}
+
+/** Age as people say it: days up to 2 months, months up to 2 years, then years. */
+export function ageOf(dob: string, today: string) {
+  const [by, bm, bd] = dob.split("-").map(Number);
+  const [ty, tm, td] = today.split("-").map(Number);
+  const months = (ty! - by!) * 12 + (tm! - bm!) - (td! < bd! ? 1 : 0);
+  if (months < 2) return { unit: "days" as const, count: daysBetween(dob, today) };
+  if (months < 24) return { unit: "months" as const, count: months };
+  return { unit: "years" as const, count: Math.floor(months / 12) };
+}

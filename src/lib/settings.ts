@@ -5,6 +5,8 @@ export const clinicSettingsSchema = z.object({
   stockTracking: z.boolean(),
   lowStockThreshold: z.number().int().min(0).max(10_000),
   nearExpiryDays: z.number().int().min(1).max(365),
+  /** Wait before repeating an invalid dose that has no minimum gap of its own. */
+  repeatGapDays: z.number().int().min(0).max(365),
 });
 
 export type ClinicSettings = z.infer<typeof clinicSettingsSchema>;
@@ -14,6 +16,7 @@ export const defaultSettings: ClinicSettings = {
   stockTracking: true,
   lowStockThreshold: 10,
   nearExpiryDays: 30,
+  repeatGapDays: 28,
 };
 
 /** Reads stored settings, falling back to the default for any bad or missing key. */

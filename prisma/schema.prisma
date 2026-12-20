@@ -145,6 +145,10 @@ model Dose {
   correctsDoseId   String?  @unique @map("corrects_dose_id")
   correctionReason String?  @map("correction_reason")
   createdAt        DateTime @default(now()) @map("created_at")
+  /// On a correction row: the corrected entry was never given.
+  cancelled        Boolean  @default(false)
+  /// Copied from the family's card; takes nothing from stock.
+  givenElsewhere   Boolean  @default(false) @map("given_elsewhere")
 
   child         Child          @relation(fields: [childId], references: [id], onDelete: Restrict)
   scheduleRow   ScheduleRow    @relation(fields: [scheduleRowId], references: [id], onDelete: Restrict)

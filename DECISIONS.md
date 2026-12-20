@@ -97,8 +97,27 @@ dash means none is set.
 | Own password | Every user can change it | Otherwise the admin knows everyone's password |
 | Audit | Sign-ins and admin changes are logged now; the viewer comes in Phase 5 | History cannot be added afterwards |
 
-## To settle in Phase 3
+## Phase 3 decisions
 
-A correction is a new dose row pointing at the wrong one. That covers a wrong
-date or batch, but not "this dose was never given" (for example, recorded on the
-wrong child). That needs a way to mark a correction as cancelling the entry.
+Questions 1 and 2 above were not answered before Phase 3, so **the draft answers
+apply**: overdue 7 days after a window opens, and Penta and Rota stop at 1 year.
+Both come from the schedule data, so changing them needs no code.
+
+| Topic | Decision | Why |
+| --- | --- | --- |
+| "Too late to give" | A fifth status for a dose not given by its latest age | The spec lists four; without it a missed birth dose stays overdue for good |
+| Invalid dose | Recorded and flagged; does not count; the dose shows as due again | The spec says "repeat needed" |
+| Repeat gap | The dose's own minimum gap, else 28 days (clinic setting) | **Ask the doctor.** The spec gives no interval for a repeat |
+| Previous dose can no longer be given | The next one opens by age (DPT booster after a missed Penta course) | Otherwise it is blocked for good. **Ask the doctor** |
+| Previous dose not recorded | The next one is not due; recording it anyway is not flagged | It may have been given elsewhere and not copied in yet |
+| Dose given after the latest age | Counts, with a note | The spec flags only early doses |
+| "This dose was never given" | A correction marked `cancelled`; stock is returned | A plain replacement cannot say this |
+| Doses from the family's card | Marked "given elsewhere"; no batch, no stock taken | They did not come from this clinic's stock |
+| Batch count already at zero | The dose is still recorded, with a warning | The child has had the vaccine, whatever the count says |
+| Registration number | Generated: `VT-000001` | The spec does not say who chooses it |
+| Duplicate child | Refused when name, birth date and phone all match | Twins differ in name |
+| Opted-out records | Hidden from search; only an admin can list or reactivate them | "Hides it from lists" |
+| Admin and clinical records | An admin edits child details but sees no vaccination record | The spec leaves ADMIN out of the timeline API |
+| Reaction notes | Added in this phase, at `POST /api/doses/:id/adverse-events` | An MVP feature the build phases do not place; the spec lists no API for it |
+| Flags for the doctor | Reactions from the last 30 days on the home page; invalid doses on the child's page | A list of all invalid doses fits with the due lists in Phase 4 |
+| Consent wording | Version `2026-12-v1`, in `messages/*.json` | **Have it checked**, and the Hindi, before real use |

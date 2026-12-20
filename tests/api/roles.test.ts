@@ -27,6 +27,13 @@ const ROUTES: { route: string; method: keyof Module; roles: readonly Role[] }[] 
   { route: "batches", method: "POST", roles: ["NURSE", "ADMIN"] },
   { route: "clinic", method: "GET", roles: ROLES },
   { route: "clinic", method: "PATCH", roles: ["ADMIN"] },
+  { route: "children", method: "GET", roles: ROLES },
+  { route: "children", method: "POST", roles: ROLES },
+  { route: "children", method: "PATCH", roles: ROLES },
+  { route: "children/[id]/timeline", method: "GET", roles: ["NURSE", "DOCTOR", "DESK"] },
+  { route: "children/[id]/doses", method: "POST", roles: ["NURSE", "DOCTOR"] },
+  { route: "doses/[id]/correct", method: "POST", roles: ["DOCTOR"] },
+  { route: "doses/[id]/adverse-events", method: "POST", roles: ["NURSE", "DOCTOR"] },
 ];
 const PUBLIC = ["auth/[...nextauth]", "health"];
 

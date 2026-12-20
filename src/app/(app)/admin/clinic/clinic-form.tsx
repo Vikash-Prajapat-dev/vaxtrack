@@ -28,11 +28,16 @@ export function ClinicForm(props: {
         lowStockThreshold: Number(form.get("lowStockThreshold")),
         nearExpiryDays: Number(form.get("nearExpiryDays")),
         stockTracking: form.get("stockTracking") === "on",
+        repeatGapDays: Number(form.get("repeatGapDays")),
       },
     });
   }
 
-  const number = (name: "graceDays" | "lowStockThreshold" | "nearExpiryDays", min: number, max: number) => (
+  const number = (
+    name: "graceDays" | "lowStockThreshold" | "nearExpiryDays" | "repeatGapDays",
+    min: number,
+    max: number,
+  ) => (
     <Field label={t(name)}>
       <Input name={name} type="number" min={min} max={max} defaultValue={props.settings[name]} required />
     </Field>
@@ -54,6 +59,7 @@ export function ClinicForm(props: {
       {number("graceDays", 0, 90)}
       {number("lowStockThreshold", 0, 10000)}
       {number("nearExpiryDays", 1, 365)}
+      {number("repeatGapDays", 0, 365)}
       <label className="flex items-center gap-2 text-sm font-medium">
         <input
           name="stockTracking"

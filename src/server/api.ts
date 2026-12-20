@@ -73,6 +73,9 @@ export function apiRoute(
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === "P2002") return errorResponse(409, "CONFLICT", "That already exists");
         if (error.code === "P2025") return errorResponse(404, "NOT_FOUND", "Not found");
+        if (error.code === "P2034") {
+          return errorResponse(409, "CONFLICT", "Someone else saved at the same time. Try again.");
+        }
       }
       throw error; // Next.js logs it and answers 500 without details
     }

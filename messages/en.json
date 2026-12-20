@@ -1,5 +1,8 @@
 {
-  "app": { "name": "VaxTrack", "tagline": "Child immunisation register and due list" },
+  "app": {
+    "name": "VaxTrack",
+    "tagline": "Child immunisation register and due list"
+  },
   "setup": {
     "database": "Database",
     "connected": "Connected",
@@ -8,8 +11,18 @@
     "scheduleWarning": "Verify the vaccine schedule against the current official one before clinical use.",
     "signIn": "Sign in"
   },
-  "common": { "save": "Save", "edit": "Edit", "cancel": "Cancel", "saved": "Saved." },
-  "roles": { "ADMIN": "Admin", "DOCTOR": "Doctor", "NURSE": "Nurse", "DESK": "Front desk" },
+  "common": {
+    "save": "Save",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "saved": "Saved."
+  },
+  "roles": {
+    "ADMIN": "Admin",
+    "DOCTOR": "Doctor",
+    "NURSE": "Nurse",
+    "DESK": "Front desk"
+  },
   "login": {
     "title": "Sign in with your phone number",
     "phone": "Phone number",
@@ -26,16 +39,21 @@
     "vaccines": "Vaccines",
     "users": "Users",
     "clinic": "Clinic",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "children": "Children"
   },
   "dashboard": {
     "title": "Home",
-    "dueComing": "Due and overdue counts appear here once children and doses can be recorded.",
+    "dueComing": "Due and overdue lists come in the next phase. Open a child to see what is due for them.",
     "stockWarnings": "Stock warnings",
     "noWarnings": "No stock warnings.",
     "low": "{vaccine}: low stock, {count} doses left",
     "nearExpiry": "{vaccine} batch {batch} expires soon ({date})",
-    "expired": "{vaccine} batch {batch} has expired ({date}). Do not use."
+    "expired": "{vaccine} batch {batch} has expired ({date}). Do not use.",
+    "findChild": "Find a child",
+    "register": "Register a child",
+    "reactions": "Reactions reported in the last 30 days",
+    "noReactions": "None reported."
   },
   "stock": {
     "title": "Vaccine stock",
@@ -70,7 +88,8 @@
     "lowStockThreshold": "Warn when doses left are at or below",
     "nearExpiryDays": "Warn this many days before expiry",
     "stockTracking": "Track vaccine stock",
-    "missing": "No clinic yet. Run the database seed."
+    "missing": "No clinic yet. Run the database seed.",
+    "repeatGapDays": "Days to wait before repeating an invalid dose with no set gap"
   },
   "users": {
     "title": "Users",
@@ -127,6 +146,111 @@
     "LAST_ADMIN": "There must be at least one active admin.",
     "WRONG_PASSWORD": "The current password is wrong.",
     "TOO_MANY_ATTEMPTS": "Too many wrong attempts. Try again in 15 minutes.",
-    "BATCH_EXPIRED": "This batch has already expired."
+    "BATCH_EXPIRED": "This batch had expired.",
+    "ALREADY_REGISTERED": "This child is already registered.",
+    "ALREADY_RECORDED": "This dose is already recorded for this child.",
+    "ALREADY_CORRECTED": "This entry has already been corrected. Reload the page.",
+    "CHILD_NOT_ACTIVE": "Mark the child as active first.",
+    "DOB_IN_FUTURE": "The date of birth is in the future.",
+    "DOB_TOO_OLD": "Only children under 18 are registered.",
+    "DOB_AFTER_DOSE": "A dose is recorded before that date of birth.",
+    "DATE_IN_FUTURE": "That date is in the future.",
+    "DATE_BEFORE_BIRTH": "That date is before the child was born.",
+    "BATCH_REQUIRED": "Choose the batch.",
+    "WRONG_BATCH": "That batch is not of this vaccine.",
+    "DOSE_SWITCHED_OFF": "This dose is switched off in the schedule."
+  },
+  "children": {
+    "title": "Children",
+    "search": "Search by name, registration number or phone",
+    "searchButton": "Search",
+    "register": "Register a child",
+    "empty": "No children found.",
+    "limit": "Showing the newest {count}. Search to find others.",
+    "showOptedOut": "Show opted-out records",
+    "regNo": "Reg. number",
+    "name": "Child's name",
+    "dob": "Date of birth",
+    "age": "Age",
+    "sex": "Sex",
+    "MALE": "Boy",
+    "FEMALE": "Girl",
+    "OTHER": "Other",
+    "guardianName": "Parent or guardian",
+    "guardianPhone": "Guardian's phone",
+    "area": "Area or locality",
+    "abhaNumber": "ABHA number (optional)",
+    "birthWeight": "Birth weight in grams (optional)",
+    "consent": "The parent or guardian agrees that the clinic keeps these details and this child's vaccination record, to track which vaccines are due and to contact them about them.",
+    "consented": "Consent recorded on {date}",
+    "editDetails": "Edit details",
+    "status": "Record status",
+    "ACTIVE": "Active",
+    "MOVED": "Moved away",
+    "DECEASED": "Deceased",
+    "OPTED_OUT": "Opted out",
+    "statusNote": "Records are never deleted. Opted out hides the child from lists."
+  },
+  "age": {
+    "days": "{count, plural, one {# day} other {# days}}",
+    "months": "{count, plural, one {# month} other {# months}}",
+    "years": "{count, plural, one {# year} other {# years}}"
+  },
+  "timeline": {
+    "title": "Vaccination record",
+    "suggestion": "Dates are worked out from the schedule. Check them before giving a vaccine.",
+    "dose": "{vaccine}, dose {number}",
+    "DONE": "Done",
+    "DUE": "Due",
+    "OVERDUE": "Overdue",
+    "NOT_YET_DUE": "Not yet due",
+    "MISSED": "Too late to give",
+    "dueSince": "Due since {date}",
+    "from": "From {date}",
+    "after": "After {dose}",
+    "lastDay": "Last day was {date}",
+    "given": "Given {date}",
+    "elsewhere": "from the family's card",
+    "batch": "Batch {batch}, expiry {date}",
+    "givenBy": "Recorded as given by {name}",
+    "invalid": "Invalid dose, repeat needed",
+    "TOO_EARLY": "given before the earliest age",
+    "TOO_SOON": "given before the minimum gap",
+    "AFTER_LATEST": "Given after the latest age",
+    "record": "Record dose",
+    "correct": "Correct",
+    "reaction": "Note a reaction",
+    "history": "Corrections",
+    "cancelled": "{dose} on {date}: removed, never given. Reason: {reason}",
+    "replaced": "{dose} on {date}: entry replaced. Reason: {reason}"
+  },
+  "doseForm": {
+    "date": "Date given",
+    "elsewhere": "Given elsewhere or earlier (copied from the family's card)",
+    "batch": "Batch",
+    "noBatch": "No batch",
+    "chooseBatch": "Choose a batch",
+    "batchOption": "{batch} (expires {date}, {left} left)",
+    "noBatches": "No usable batch for this vaccine. Add one under Stock.",
+    "site": "Site",
+    "Left thigh": "Left thigh",
+    "Right thigh": "Right thigh",
+    "Left upper arm": "Left upper arm",
+    "Right upper arm": "Right upper arm",
+    "Oral": "Oral",
+    "Not known": "Not known",
+    "notes": "Notes (optional)",
+    "which": "Which dose",
+    "action": "What is wrong?",
+    "change": "The details are wrong",
+    "cancelDose": "This dose was never given",
+    "reason": "Reason for the correction",
+    "severity": "How severe",
+    "MILD": "Mild",
+    "MODERATE": "Moderate",
+    "SEVERE": "Severe",
+    "description": "What happened",
+    "savedInvalid": "Saved, but this dose is invalid and must be repeated.",
+    "savedStock": "Saved. The stock count for this batch is now below zero: check the stock."
   }
 }

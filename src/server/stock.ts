@@ -13,8 +13,8 @@ export async function stockList(db: PrismaClient, today: string = todayInKolkata
     db.batch.findMany({
       include: {
         vaccine: true,
-        // A dose that has been corrected no longer counts against the batch.
-        _count: { select: { doses: { where: { correction: { is: null } } } } },
+        // A corrected or cancelled entry no longer counts against the batch.
+        _count: { select: { doses: { where: { correction: { is: null }, cancelled: false } } } },
       },
       orderBy: [{ vaccine: { code: "asc" } }, { expiry: "asc" }],
     }),

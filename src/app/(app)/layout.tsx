@@ -9,6 +9,7 @@ import { requirePage } from "@/server/require-page";
 
 const LINKS: { href: string; key: string; roles: readonly Role[] }[] = [
   { href: "/dashboard", key: "dashboard", roles: ROLES },
+  { href: "/children", key: "children", roles: ROLES },
   { href: "/stock", key: "stock", roles: ["NURSE", "ADMIN"] },
   { href: "/admin/schedule", key: "schedule", roles: ["ADMIN", "DOCTOR"] },
   { href: "/admin/vaccines", key: "vaccines", roles: ["ADMIN"] },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, daysBetween, toDbDate, todayInKolkata } from "./dates";
+import { addDays, daysBetween, toDbDate, todayInKolkata, ageOf } from "./dates";
 
 describe("todayInKolkata", () => {
   it("is already the next day in India late in the UTC evening", () => {
@@ -33,5 +33,14 @@ describe("toDbDate", () => {
   it("rejects dates that do not exist", () => {
     expect(() => toDbDate("2027-02-29")).toThrow();
     expect(() => toDbDate("2026-13-01")).toThrow();
+  });
+});
+
+describe("ageOf", () => {
+  it("counts days, then whole months, then whole years", () => {
+    expect(ageOf("2026-01-31", "2026-03-30")).toEqual({ unit: "days", count: 58 });
+    expect(ageOf("2026-01-31", "2026-03-31")).toEqual({ unit: "months", count: 2 });
+    expect(ageOf("2024-12-20", "2026-12-19")).toEqual({ unit: "months", count: 23 });
+    expect(ageOf("2024-12-20", "2026-12-20")).toEqual({ unit: "years", count: 2 });
   });
 });
